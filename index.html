@@ -120,6 +120,26 @@ nav button.on{color:var(--red);font-weight:700}
   padding:8px 14px;border-radius:999px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:20}
 .toast.on{opacity:1}
 
+
+/* ===== 挿絵 ===== */
+body{background-color:var(--washi);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .3 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.cover{position:relative;border-radius:18px;overflow:visible;margin:4px 0 14px;box-shadow:var(--shadow)}
+.cover svg.scene{display:block;width:100%;height:auto;border-radius:18px}
+.cover .cap{position:absolute;left:16px;top:12px;color:#2b3a4a;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.cover .cap .s{font-size:11px;letter-spacing:.2em}
+.cover .cap .t{font-family:"Shippori Mincho",serif;font-weight:700;font-size:24px;letter-spacing:.06em;line-height:1.25}
+.tape{position:absolute;width:74px;height:20px;z-index:2;opacity:.85;
+  background:repeating-linear-gradient(45deg,rgba(184,67,58,.6) 0 7px,rgba(255,255,255,.55) 7px 14px)}
+.tape.l{left:14px;top:-9px;transform:rotate(-7deg)}.tape.r{right:16px;top:-9px;transform:rotate(6deg);background:repeating-linear-gradient(-45deg,rgba(91,117,144,.6) 0 7px,rgba(255,255,255,.55) 7px 14px)}
+.route{position:relative;overflow:visible}
+.it{padding-right:56px}
+.it .ico{position:absolute;right:7px;top:7px;width:42px;height:42px}
+.it .ico svg{width:100%;height:100%}
+.banner{position:relative;display:flex;align-items:center;gap:12px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin:4px 0 12px;box-shadow:var(--shadow)}
+.banner svg{width:96px;height:72px;flex:0 0 auto}
+.banner .t{font-family:"Shippori Mincho",serif;font-weight:700;font-size:20px}
+.banner .s{font-size:12px;color:var(--sub)}
+
 /* ===== 儀式感 ===== */
 #snow{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
 #snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;box-shadow:0 0 3px rgba(91,117,144,.55);animation:fall linear infinite;opacity:.85}
@@ -385,6 +405,91 @@ function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("on
 function daysBetween(a,b){ return Math.round((Date.parse(b)-Date.parse(a))/86400000); }
 
 
+
+/* ============ 挿絵ライブラリ ============ */
+const K = 'stroke="#2b3a4a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
+const IC = {
+ torii:`<svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="20" fill="#f3e0dc"/><path d="M7 14 Q24 9 41 14" ${K} fill="none" stroke="#b8433a" stroke-width="4"/><path d="M11 20h26" stroke="#b8433a" stroke-width="3"/><path d="M15 15v26M33 15v26" stroke="#b8433a" stroke-width="3.5" stroke-linecap="round"/><path d="M8 42h32" ${K}/></svg>`,
+ sushi:`<svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="20" fill="#f8ecd4"/><ellipse cx="24" cy="34" rx="16" ry="5" fill="#fff" ${K}/><path d="M10 30 Q24 16 38 30 Q24 34 10 30Z" fill="#e8806b" ${K}/><path d="M16 26l3 4M22 23l3 5M28 23l3 5" stroke="#fff" stroke-width="1.5"/><path d="M20 30h8v4h-8z" fill="#2b3a4a"/></svg>`,
+ fish:`<svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="20" fill="#e6edf2"/><path d="M7 26 Q20 13 35 24 L43 18 L41 26 L43 34 L35 28 Q20 39 7 26Z" fill="#5b7590" ${K}/><path d="M9 26 Q22 21 36 26" stroke="#e8b04a" stroke-width="2.5" fill="none"/><circle cx="13" cy="24" r="1.5" fill="#fff"/></svg>`,
+ ramen:`<svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="20" fill="#f8ecd4"/><path d="M8 24h32 Q38 40 24 40 Q10 40 8 24Z" fill="#b8433a" ${K}/><path d="M12 24 Q24 20 36 24" fill="#f6d27a" ${K}/><path d="M30 8 L22 26M35 9 L26 26" ${K}/><circle cx="19" cy="23" r="3" fill="#fff" ${K}/><path d="M14 33h20" stroke="#fff" stroke-width="1.5" stroke-dasharray="2 3"/></svg>`,
+ grill:`<svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="20" fill="#f3e0dc"/><ellipse cx="24" cy="30" rx="16" ry="7" fill="#6b7a88" ${K}/><path d="M10 28h28M12 32h24M16 25h16" stroke="#2b3a4a" stroke-width="1.2"/><path d="M17 26 q3-3 6 0 q3 3 6 0" stroke="#b8433a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M20 14c-2-3 2-4 0-7M27 14c-2-3 2-4 0-7" ${K} fill="none" stroke="#9aa7b3"/></svg>`,
+ sweets:`<svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="20" fill="#f3e9df"/><path d="M12 30h24l-3 10H15z" fill="#fff" ${K}/><circle cx="18" cy="24" r="5" fill="#f2b8c6" ${K}/><circle cx="24" cy="21" r="5" fill="#fff" ${K}/><circle cx="30" cy="24" r="5" fill="#9cc49a" ${K}/><path d="M17 16 L31 30" ${K}/></svg>`,
+ coffee:`<svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="20" fill="#e6edf2"/><path d="M13 20h18v12a7 7 0 0 1-7 7h-4a7 7 0 0 1-7-7z" fill="#fff" ${K}/><path d="M31 23h3a4 4 0 0 1 0 8h-3" ${K} fill="none"/><path d="M17 15c-2-3 2-4 0-7M23 15c-2-3 2-4 0-7" ${K} fill="none" stroke="#9aa7b3"/><path d="M16 27h12" stroke="#8b5a3c" stroke-width="3"/></svg>`,
+ onsen:`<svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="20" fill="#e9e6f0"/><path d="M8 34 Q24 44 40 34 L40 30 H8Z" fill="#7fa6c4" ${K}/><path d="M16 26c-3-4 3-5 0-10M24 26c-3-4 3-5 0-10M32 26c-3-4 3-5 0-10" ${K} fill="none" stroke="#b8433a" stroke-width="2.2"/></svg>`,
+ bus:`<svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="20" fill="#e6edf2"/><rect x="9" y="14" width="30" height="22" rx="4" fill="#fff" ${K}/><path d="M9 24h30" ${K}/><rect x="12" y="17" width="8" height="5" fill="#bcd0e0"/><rect x="22" y="17" width="8" height="5" fill="#bcd0e0"/><rect x="32" y="17" width="5" height="5" fill="#bcd0e0"/><path d="M9 29h30" stroke="#b8433a" stroke-width="2.5"/><circle cx="16" cy="37" r="3" fill="#2b3a4a"/><circle cx="32" cy="37" r="3" fill="#2b3a4a"/></svg>`,
+ train:`<svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="20" fill="#f3e0dc"/><path d="M8 34V20 Q8 14 16 14 H40 V34Z" fill="#b8433a" ${K}/><path d="M8 26 H40" stroke="#2b3a4a" stroke-width="3"/><rect x="18" y="17" width="7" height="6" fill="#f6f2ea"/><rect x="28" y="17" width="7" height="6" fill="#f6f2ea"/><path d="M10 18 Q12 16 15 16 V23 H10Z" fill="#f6f2ea"/><path d="M4 38h42" ${K}/><circle cx="15" cy="35" r="2.5" fill="#2b3a4a"/><circle cx="33" cy="35" r="2.5" fill="#2b3a4a"/></svg>`,
+ car:`<svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="20" fill="#e6edf2"/><path d="M8 32v-6l5-8h18l7 8h2v6Z" fill="#f6f2ea" ${K}/><path d="M15 19h7v7h-10zM25 19h5l5 7H25z" fill="#bcd0e0"/><circle cx="15" cy="33" r="3.5" fill="#2b3a4a"/><circle cx="33" cy="33" r="3.5" fill="#2b3a4a"/><path d="M8 28h4" stroke="#e8b04a" stroke-width="2"/></svg>`,
+ plane:`<svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="20" fill="#e6edf2"/><path d="M8 28 L38 16 Q43 14 41 19 L19 34 L14 33 L22 26 L11 30Z" fill="#fff" ${K}/><path d="M24 23 L28 12 L32 13 L30 21Z" fill="#5b7590" ${K}/><path d="M6 38 q6-3 12 0 t12 0" stroke="#9aa7b3" stroke-width="1.5" fill="none"/></svg>`,
+ museum:`<svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="20" fill="#f3e9df"/><rect x="10" y="12" width="28" height="24" fill="#fff" ${K}/><rect x="14" y="16" width="20" height="16" fill="#7fa6c4"/><path d="M14 28 l6-6 5 5 3-3 6 6v2H14z" fill="#4f7a5a"/><circle cx="29" cy="20" r="2" fill="#f6d27a"/></svg>`,
+ pool:`<svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="20" fill="#dfeef5"/><rect x="9" y="14" width="30" height="24" rx="2" fill="#8fc3dc" ${K}/><path d="M9 22 q5-3 10 0 t10 0 t10 0M9 30 q5-3 10 0 t10 0 t10 0" stroke="#fff" stroke-width="1.6" fill="none"/><circle cx="18" cy="34" r="2.5" fill="#2b3a4a"/><circle cx="30" cy="18" r="2.5" fill="#2b3a4a"/></svg>`,
+ machiya:`<svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="20" fill="#f3e9df"/><path d="M6 21 L24 11 L42 21Z" fill="#2b3a4a"/><rect x="10" y="21" width="28" height="18" fill="#8b5a3c" ${K}/><g stroke="#5a3826" stroke-width="1.3"><path d="M13 23v14M16 23v14M19 23v14M29 23v14M32 23v14M35 23v14"/></g><rect x="22" y="27" width="4" height="12" fill="#2b3a4a"/><circle cx="24" cy="24" r="2" fill="#e8b04a"/></svg>`,
+ hotel:`<svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="20" fill="#e9e6f0"/><path d="M8 36V24h32v12" ${K} fill="#fff"/><rect x="11" y="20" width="10" height="6" rx="3" fill="#fff" ${K}/><path d="M8 28h32v6H8z" fill="#9b8fc0"/><path d="M8 36v4M40 36v4" ${K}/><path d="M33 12 a5 5 0 1 0 4 8 a4 4 0 0 1-4-8z" fill="#f6d27a"/></svg>`,
+ gift:`<svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="20" fill="#f8ecd4"/><path d="M11 20h26l-2 19H13z" fill="#b8433a" ${K}/><path d="M18 20v-3a6 6 0 0 1 12 0v3" ${K} fill="none"/><path d="M11 27h26" stroke="#e8b04a" stroke-width="2"/><circle cx="24" cy="31" r="3" fill="#f6f2ea"/></svg>`,
+ market:`<svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="20" fill="#e6edf2"/><path d="M8 18h32l-3 6H11z" fill="#b8433a" ${K}/><path d="M12 18l2 6M20 18l1 6M28 18l-1 6M36 18l-2 6" stroke="#fff" stroke-width="2"/><rect x="11" y="24" width="26" height="14" fill="#fff" ${K}/><path d="M14 33 q5-5 10 0 l3-2v4l-3-2 q-5 5-10 0z" fill="#5b7590"/><circle cx="31" cy="31" r="3" fill="#e8806b"/></svg>`,
+ coast:`<svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="20" fill="#e6edf2"/><path d="M6 30 L16 14 L22 22 L30 10 L42 30Z" fill="#fff" ${K}/><path d="M6 32 q4-2 9 0 t9 0 t9 0 t9 0V40H6z" fill="#7fa6c4" ${K}/><path d="M30 34 q2-6 4-8 q1 4 4 6z" fill="#4f7a5a"/></svg>`,
+ walk:`<svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="20" fill="#f3e9df"/><circle cx="24" cy="12" r="4" fill="#fff" ${K}/><path d="M24 17v11l-5 11M24 28l6 10M24 20l-6 6M24 20l7 4" ${K} fill="none"/><path d="M33 38c1-3 4-3 5 0" ${K} fill="none" stroke="#9aa7b3"/></svg>`,
+ meal:`<svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="20" fill="#f8ecd4"/><path d="M8 26h32 Q38 38 24 38 Q10 38 8 26Z" fill="#fff" ${K}/><path d="M13 26 q11-8 22 0" fill="#e8f0d8" ${K}/><path d="M32 8 L22 24M36 10 L25 24" ${K}/></svg>`
+};
+function pickIcon(it){
+  const t = it[1], ty = it[2];
+  const R = [[/神社|神宮/,"torii"],[/寿司|海鮮/,"sushi"],[/寒ブリ|市場食堂/,"fish"],[/ラーメン/,"ramen"],[/焼肉|ホルモン/,"grill"],[/甘味|つぼみ/,"sweets"],
+    [/スターバックス|カフェ/,"coffee"],[/足湯|温泉/,"onsen"],[/バス/,"bus"],[/花嫁のれん|μスカイ|列車/,"train"],[/レンタカー|給油|返却|→ 雨晴|→ 富山/,"car"],
+    [/CI1|空港/,"plane"],[/プール/,"pool"],[/美術館|大拙館/,"museum"],[/茶屋街|武家屋敷/,"machiya"],[/チェックイン|ホテル|美湾荘|休憩/,"hotel"],
+    [/お土産|あんと|とやマルシェ/,"gift"],[/近江町|市場/,"market"],[/雨晴/,"coast"],[/街歩き|七福神|→/,"walk"]];
+  for(const [re,k] of R) if(re.test(t)) return IC[k];
+  return ty==="meal"?IC.meal:ty==="move"?IC.walk:ty==="stay"?IC.hotel:IC.torii;
+}
+const SCENE = `<svg class="scene" viewBox="0 0 360 190" role="img" aria-label="冬の北陸">
+ <defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9d8e4"/><stop offset=".7" stop-color="#eef1f0"/><stop offset="1" stop-color="#f6f2ea"/></linearGradient>
+  <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f9db5"/><stop offset="1" stop-color="#5b7590"/></linearGradient>
+  <filter id="wc"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+ </defs>
+ <rect width="360" height="210" fill="url(#sky)"/>
+ <circle cx="292" cy="42" r="18" fill="#fff" opacity=".8"/>
+ <g filter="url(#wc)">
+  <path d="M0 120 L40 82 L62 98 L104 48 L140 92 L162 76 L196 104 L228 66 L262 100 L300 70 L360 110 V140 H0Z" fill="#dfe7ee" stroke="#8fa3b6" stroke-width="1"/>
+  <path d="M92 62 L104 48 L116 62 L110 60 L104 66 L98 60Z M218 78 L228 66 L238 78 L232 76 L228 82 L224 76Z M292 78 L300 70 L310 80 L304 79 L300 84 L296 79Z" fill="#fff"/>
+  <path d="M0 130 H360 V160 H0Z" fill="url(#sea)"/>
+  <path d="M0 136 q15-5 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" stroke="#e6edf2" stroke-width="1.4" fill="none" opacity=".8"/>
+  <path d="M0 148 q15-5 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" stroke="#e6edf2" stroke-width="1" fill="none" opacity=".5"/>
+  <path d="M40 144 q6-14 16-10 q8 4 4 14z" fill="#6f8a73"/><path d="M46 132 q4-8 8-2" stroke="#3f5a46" stroke-width="2" fill="none"/>
+  <path d="M0 160 H360 V210 H0Z" fill="#f6f2ea"/>
+  <path d="M0 162 Q90 152 180 160 T360 158 V172 H0Z" fill="#fff"/>
+ </g>
+ <!-- 線路と花嫁のれん -->
+ <path d="M0 176 H360" stroke="#6b7a88" stroke-width="2"/><path d="M0 180 H360" stroke="#6b7a88" stroke-width="1" stroke-dasharray="3 5"/>
+ <g transform="translate(150 152)">
+  <path d="M0 22 V8 Q0 2 8 2 H96 V22Z" fill="#b8433a" stroke="#2b3a4a" stroke-width="1.6"/>
+  <path d="M0 13 H96" stroke="#2b3a4a" stroke-width="3"/>
+  <path d="M30 2 V22 M62 2 V22" stroke="#2b3a4a" stroke-width="1"/>
+  ${[12,20,40,48,72,80].map(x=>`<rect x="${x}" y="5" width="6" height="5" fill="#f6f2ea"/>`).join("")}
+  <path d="M2 6 Q4 4 8 4 V11 H2Z" fill="#f6f2ea"/>
+  <path d="M38 15 h20 M38 18 h20" stroke="#e8b04a" stroke-width="1"/>
+  <circle cx="14" cy="23" r="2.5" fill="#2b3a4a"/><circle cx="84" cy="23" r="2.5" fill="#2b3a4a"/>
+ </g>
+ <!-- 鳥居と雪吊り -->
+ <g transform="translate(26 146)"><path d="M0 6 Q16 2 32 6" stroke="#b8433a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M4 11h24" stroke="#b8433a" stroke-width="2.5"/><path d="M7 7v24M25 7v24" stroke="#b8433a" stroke-width="3"/></g>
+ <g transform="translate(300 128)"><path d="M20 0v44" stroke="#8b5a3c" stroke-width="1.8"/><g stroke="#c09a4e" stroke-width=".8">${[-16,-10,-5,5,10,16].map(d=>`<path d="M20 1 L${20+d} 30"/>`).join("")}</g>
+  <ellipse cx="20" cy="32" rx="18" ry="6" fill="#4f7a5a"/><ellipse cx="20" cy="29" rx="14" ry="4" fill="#fff"/></g>
+ <!-- 町家 -->
+ <g transform="translate(76 160)"><path d="M0 6 L14 0 L28 6Z" fill="#2b3a4a"/><rect x="2" y="6" width="24" height="14" fill="#8b5a3c"/><g stroke="#5a3826" stroke-width="1">${[5,8,11,17,20,23].map(x=>`<path d="M${x} 8v11"/>`).join("")}</g><path d="M0 6 L14 0 L28 6" stroke="#fff" stroke-width="1.5" fill="none"/></g>
+ <!-- 湯けむり -->
+ <g stroke="#9aa7b3" stroke-width="1.6" fill="none" stroke-linecap="round"><path d="M276 168c-3-4 3-5 0-10"/><path d="M284 168c-3-4 3-5 0-10"/></g>
+ <!-- 雪 -->
+ <g fill="#fff">${Array.from({length:28},(_,i)=>`<circle cx="${(i*47)%360}" cy="${(i*31)%150}" r="${1+(i%3)*.6}" opacity=".9"/>`).join("")}</g>
+</svg>`;
+const BAN = {
+ book:`<svg viewBox="0 0 96 72"><rect x="8" y="22" width="44" height="40" rx="6" fill="#b8433a" ${K}/><path d="M20 22v-6h20v6" ${K} fill="none"/><path d="M8 38h44" stroke="#f6f2ea" stroke-width="2"/><circle cx="18" cy="64" r="3" fill="#2b3a4a"/><circle cx="42" cy="64" r="3" fill="#2b3a4a"/>
+   <g transform="rotate(-10 70 36)"><rect x="50" y="18" width="40" height="26" rx="3" fill="#fff" ${K}/><path d="M76 18v26" stroke="#9aa7b3" stroke-dasharray="2 2"/><path d="M56 26h14M56 32h10" ${K}/><path d="M80 28 l4 0" stroke="#b8433a" stroke-width="3"/></g></svg>`,
+ list:`<svg viewBox="0 0 96 72"><rect x="10" y="8" width="46" height="58" rx="3" fill="#fff" ${K}/><path d="M18 22l3 3 6-6M18 36l3 3 6-6M18 50l3 3 6-6" stroke="#b8433a" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M32 23h16M32 37h16M32 51h12" ${K}/>
+   <circle cx="74" cy="44" r="18" fill="#f3e0dc" ${K}/><circle cx="74" cy="44" r="12" fill="none" stroke="#b8433a" stroke-width="2.5"/><text x="74" y="48" font-size="10" text-anchor="middle" fill="#b8433a" font-family="Shippori Mincho,serif" font-weight="700">奉拝</text></svg>`,
+ money:`<svg viewBox="0 0 96 72"><path d="M14 30 Q14 18 36 18 Q58 18 58 30 V56 Q58 64 36 64 Q14 64 14 56Z" fill="#c09a4e" ${K}/><path d="M22 18 Q36 6 50 18" ${K} fill="none"/><circle cx="36" cy="40" r="8" fill="#f6d27a" ${K}/><text x="36" y="44" font-size="10" text-anchor="middle" fill="#2b3a4a" font-weight="700">円</text>
+   <circle cx="72" cy="50" r="10" fill="#f6d27a" ${K}/><circle cx="80" cy="34" r="8" fill="#e8e2d4" ${K}/><path d="M66 20 h20 v8 h-20z" fill="#9cc49a" ${K}/></svg>`
+};
+function banner(k,t,sub){ return `<div class="banner">${BAN[k]}<div><div class="t">${t}</div><div class="s">${sub}</div></div></div>`; }
+
 /* ============ 儀式感の部品 ============ */
 const TK = [
  {from:"台北",to:"名古屋",via:"桃園 → 中部国際空港",by:"✈ CI154",ill:"torii"},
@@ -442,7 +547,7 @@ function routeSVG(pos){
       <circle cx="${n.x}" cy="${n.y}" r="${i===cur?7:5}" fill="${visited?"#b8433a":"var(--paper)"}" stroke="#b8433a" stroke-width="2"/>
       <text x="${n.x+n.dx}" y="${n.y+n.dy}" font-size="12" font-weight="700" fill="var(--ink)" font-family="Shippori Mincho,serif">${n.k}</text></g>`;
   }).join("");
-  return `<div class="card route"><h3 style="display:flex;justify-content:space-between"><span>旅のルート</span><span class="muted">${pos<0?"まもなく出発":pos>=6?"全行程 完了":"DAY "+(pos+1)+" 進行中"}</span></h3>
+  return `<div class="card route"><span class="tape r"></span><h3 style="display:flex;justify-content:space-between"><span>旅のルート</span><span class="muted">${pos<0?"まもなく出発":pos>=6?"全行程 完了":"DAY "+(pos+1)+" 進行中"}</span></h3>
    <svg viewBox="0 0 320 222" role="img" aria-label="旅のルート">
     <path d="M0 0 H320 V96 C300 104 275 112 252 113 C228 114 210 108 200 100 C190 92 182 84 186 74 C190 64 210 58 214 44 C218 30 200 18 180 20 C160 22 148 40 140 66 C132 92 118 112 96 128 C70 146 40 158 0 170 Z" fill="var(--sky)"/>
     <path d="M320 96 C300 104 275 112 252 113 C228 114 210 108 200 100 C190 92 182 84 186 74 C190 64 210 58 214 44 C218 30 200 18 180 20 C160 22 148 40 140 66 C132 92 118 112 96 128 C70 146 40 158 0 170" stroke="#5b7590" stroke-width="1.5" fill="none"/>
@@ -484,7 +589,7 @@ function itemHTML(it, state){
   const links = [];
   if(q) links.push(`<a href="${mapUrl(q)}" target="_blank" rel="noopener">📍 地図</a>`);
   if(url) links.push(`<a href="${esc(url)}" target="_blank" rel="noopener">🔗 公式・詳細</a>`);
-  return `<div class="it ${type} ${state||""}"><div class="tm">${tm}</div>
+  return `<div class="it ${type} ${state||""}"><div class="tm">${tm}</div><div class="ico">${pickIcon(it)}</div>
     <div class="ttl">${flag?'<span class="flag">● </span>':""}${esc(ttl)}</div>
     ${note?`<div class="nt">${esc(note)}</div>`:""}
     ${links.length?`<div class="lk">${links.join("")}</div>`:""}</div>`;
@@ -517,6 +622,7 @@ function renderToday(){
     const ups = DEADLINES.filter(x=>x[0]>=now.date).slice(0,4)
       .map(x=>`<div class="row"><div class="tx"><b>${md(x[0])}</b>　${esc(x[1])}</div></div>`).join("");
     const ck = checks("todo"); const todo = LISTS.todo.items.map((t,i)=>({t,i})).filter(o=>!(ck["b"+o.i]||ck[o.i]));
+    html += `<div class="cover"><span class="tape l"></span><span class="tape r"></span>${SCENE}<div class="cap"><div class="s">2026.12.09 – 12.14</div><div class="t">今年の冬は、<br>北陸へ</div></div></div>`;
     html += boardingPass(n);
     html += routeSVG(pos);
     html += `<div class="card"><h3>近い期限</h3>${ups||'<div class="muted">なし</div>'}</div>`;
@@ -525,9 +631,7 @@ function renderToday(){
       <div style="margin-top:8px"><button class="btn ghost" onclick="go('list')">リストを開く</button></div></div>`;
     html += `<div class="card"><h3>旅行中の天気</h3><div id="wx-today" class="muted">読み込み中…</div></div>`;
   } else if(pos>=6){
-    html += `<div class="card hero"><div class="snow"></div>${mtnSVG()}<div style="font-size:12px;letter-spacing:.2em;opacity:.85">2026.12.09 – 12.14</div>
-      <div class="big mincho" style="font-size:32px">おかえりなさい</div>
-      <div style="margin-top:6px;opacity:.9">食べて、湯に浸かって、また食べた6日間。</div></div>`;
+    html += `<div class="cover"><span class="tape l"></span><span class="tape r"></span>${SCENE}<div class="cap"><div class="s">2026.12.09 – 12.14</div><div class="t">おかえりなさい</div><div class="s" style="letter-spacing:.05em">食べて、湯に浸かって、また食べた6日間</div></div></div>`;
     html += recordHTML();
     html += routeSVG(pos);
     html += `<div class="card"><h3>家計簿のまとめ</h3><div id="sum-today"></div></div>`;
@@ -536,6 +640,7 @@ function renderToday(){
     const nextI = d.items.findIndex(it=>toMin(it[0])>=now.min);
     const curI = nextI===-1 ? d.items.length-1 : nextI-1;
     const nx = nextI>=0 ? d.items[nextI] : null;
+    html += `<div class="cover"><span class="tape l"></span>${SCENE}</div>`;
     html += ticket(pos,{valid:true});
     html += `<div class="card hero" style="padding:12px 14px"><div class="snow"></div>
       ${nx?`<div style="font-size:12px;letter-spacing:.15em;opacity:.85">つぎは</div>
@@ -587,7 +692,7 @@ function renderBook(){
   const done = bookDone();
   const st = id => `<button class="status ${done[id]?"on":"off"}" data-b="${id}" style="border:none">${done[id]?"予約済":"未予約"}</button>`;
   const kv = arr => `<dl class="kv">${arr.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
-  let h = `<div class="sec-t">✈️ フライト（中華航空）</div>`;
+  let h = banner("book","予約","フライト・宿・交通・食事") + `<div class="sec-t">✈️ フライト（中華航空）</div>`;
   h += BOOK.flights.map(f=>`<div class="card"><h3>${esc(f.t)} <span class="pill ok">発券済</span></h3><div class="muted" style="margin-bottom:6px">${esc(f.d)}</div>${kv(f.kv)}</div>`).join("");
   h += `<div class="sec-t">🛏 宿泊</div>`;
   h += BOOK.hotels.map(x=>`<div class="card"><h3>${esc(x.t)} <span class="pill ok">予約済</span></h3><div class="muted" style="margin-bottom:6px">${esc(x.d)}</div>${kv(x.kv)}
@@ -621,7 +726,7 @@ function renderList(){
   const keys = Object.keys(LISTS);
   const seg = `<div class="seg" style="margin-bottom:12px">${keys.map(k=>`<button data-k="${k}" class="${k===listTab?"on":""}">${({todo:"やること",bag:"持ち物",shuin:"御朱印帳",gift:"お土産"}[k])}</button>`).join("")}</div>`;
   if(listTab==="shuin"){
-    $("#v-list").innerHTML = seg + stampHTML();
+    $("#v-list").innerHTML = banner("list","旅のリスト","やること・持ち物・御朱印・お土産") + seg + stampHTML();
     $("#v-list").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{listTab=b.dataset.k;renderList();});
     $("#v-list").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{
       const i=+b.dataset.s, x=checks("shuin"), on=x["b"+i]||x[i];
@@ -637,7 +742,7 @@ function renderList(){
   const isOn = o => ch[o.id] || (o.base && ch[o.id.slice(1)]);
   const doneN = all.filter(isOn).length;
   const rows = all.map(o=>`<label class="row ${isOn(o)?"done":""}"><input type="checkbox" data-id="${o.id}" ${isOn(o)?"checked":""}><div class="tx">${esc(o.t)}</div>${o.base?"":`<button class="del" data-del="${o.id}" aria-label="削除">×</button>`}</label>`).join("");
-  $("#v-list").innerHTML = seg + `<div class="card"><h3 style="display:flex;justify-content:space-between"><span>${L.title}</span><span class="pill ${doneN===all.length&&all.length?"ok":""}">${doneN} / ${all.length}</span></h3>
+  $("#v-list").innerHTML = banner("list","旅のリスト","やること・持ち物・御朱印・お土産") + seg + `<div class="card"><h3 style="display:flex;justify-content:space-between"><span>${L.title}</span><span class="pill ${doneN===all.length&&all.length?"ok":""}">${doneN} / ${all.length}</span></h3>
     ${rows||'<div class="muted">まだ何もありません</div>'}
     <div class="add"><input type="text" id="addtx" placeholder="追加する"><button class="btn" id="addbtn">追加</button></div></div>`;
   $("#v-list").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{listTab=b.dataset.k;renderList();});
@@ -713,7 +818,7 @@ function renderTool(){
         <div class="tx"><div>${esc(e.title)}</div><div class="muted" style="font-size:12px">${esc(n[e.payer])} が支払い・${e.split?"割り勘":"個人"}</div></div>
         <div class="am">${yen(e.amount)}</div><button class="del" data-x="${e.id}" style="border:none;background:none;color:var(--sub);font-size:18px">×</button></div>`).join("")+`</div>`;
   }).join("");
-  $("#v-tool").innerHTML = `
+  $("#v-tool").innerHTML = banner("money","家計簿","ふたりで記録・自動で精算") + `
    <div class="card"><h3 style="display:flex;justify-content:space-between;align-items:center"><span>精算</span>
      <span class="status ${db&&synced?"on":"off"}">${db?(synced?"同期中":"接続中…"):"この端末のみ"}</span></h3>${settleHTML()}</div>
    <div class="card"><h3>支出を追加</h3>
