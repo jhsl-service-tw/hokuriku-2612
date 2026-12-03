@@ -1,5 +1,5 @@
 // オフライン用キャッシュ。内容を更新したら VERSION を変える
-const VERSION = "v1";
+const VERSION = "v2";
 const CORE = ["./", "index.html", "manifest.json", "icon.svg", "icon-180.png", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

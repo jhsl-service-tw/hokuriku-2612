@@ -150,7 +150,14 @@ nav button.on{color:var(--red);font-weight:700}
 /* ============ 設定 ============ */
 // Firebase コンソール → プロジェクトの設定 → マイアプリ（ウェブ）の firebaseConfig をそのまま貼る。
 // null のままなら家計簿はこの端末だけに保存（ローカルモード）。
-const FIREBASE_CONFIG = null;
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyA4kIRLGPoQ0YtsyH6uT1S3S99vFPlwmLU",
+  authDomain: "hokuriku-2612.firebaseapp.com",
+  projectId: "hokuriku-2612",
+  storageBucket: "hokuriku-2612.firebasestorage.app",
+  messagingSenderId: "701124965544",
+  appId: "1:701124965544:web:95e21be2f5aa8635d5be9d"
+};
 const TRIP_ID = "hokuriku-2612";
 
 /* ============ データ ============ */
