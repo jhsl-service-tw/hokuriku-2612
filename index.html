@@ -119,6 +119,65 @@ nav button.on{color:var(--red);font-weight:700}
 .toast{position:fixed;left:50%;bottom:calc(var(--tab) + 16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--washi);
   padding:8px 14px;border-radius:999px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:20}
 .toast.on{opacity:1}
+
+/* ===== 儀式感 ===== */
+#snow{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+#snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;box-shadow:0 0 3px rgba(91,117,144,.55);animation:fall linear infinite;opacity:.85}
+@keyframes fall{to{transform:translate3d(var(--dx),112vh,0)}}
+@media (prefers-reduced-motion:reduce){#snow{display:none}}
+/* 搭乗券 */
+.bp{background:var(--paper);border-radius:16px;box-shadow:var(--shadow);border:1px solid var(--line);margin-bottom:12px;overflow:hidden}
+.bp-top{background:linear-gradient(135deg,#5b7590,#2b3a4a);color:#fff;padding:9px 16px;display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:.18em}
+.bp-top b{font-size:13px;letter-spacing:.1em}
+.bp-main{padding:14px 16px 8px;display:flex;align-items:center;gap:6px}
+.bp-city{min-width:84px}.bp-city.r{text-align:right}
+.bp-city b{display:block;font-size:32px;font-weight:700;letter-spacing:.03em;line-height:1.05}
+.bp-city span{font-size:12px;color:var(--sub)}
+.bp-plane{flex:1;text-align:center;position:relative;color:var(--red)}
+.bp-plane::before{content:"";position:absolute;left:4%;right:4%;top:50%;border-top:2px dashed var(--line)}
+.bp-plane svg{position:relative;width:28px;height:28px;background:var(--paper);padding:0 4px;fill:var(--red)}
+.bp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:2px 16px 12px;font-size:10px;color:var(--sub);letter-spacing:.08em}
+.bp-grid b{display:block;color:var(--ink);font-size:14px;letter-spacing:0}
+.bp-tear{position:relative;border-top:2px dashed var(--line);margin:0 14px}
+.bp-tear::before,.bp-tear::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--washi);border:1px solid var(--line)}
+.bp-tear::before{left:-25px}.bp-tear::after{right:-25px}
+.bp-stub{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 14px;gap:10px}
+.bp-count{font-size:12px;color:var(--sub);letter-spacing:.1em}
+.bp-count b{font-size:36px;color:var(--red);font-family:"Shippori Mincho",serif;letter-spacing:0;line-height:1}
+.barcode{height:38px;width:112px;flex:0 0 auto;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 8px,var(--ink) 8px 11px,transparent 11px 12px,var(--ink) 12px 13px,transparent 13px 16px)}
+/* 乗車券 */
+.tk{position:relative;border-radius:10px;padding:11px 14px 12px;margin:0 0 12px;color:#23402f;min-height:118px;
+  background:#e4efe3 repeating-linear-gradient(45deg,rgba(70,120,90,.07) 0 2px,transparent 2px 7px);border:1px solid #b9d3bf;box-shadow:var(--shadow);overflow:hidden}
+.tk::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:repeating-linear-gradient(90deg,#b8433a 0 14px,transparent 14px 20px);opacity:.55}
+.tk-h{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.22em;color:#3e6a50}
+.tk-h b{letter-spacing:.1em}
+.tk-r{display:flex;align-items:center;gap:8px;margin:6px 0 4px;font-family:"Shippori Mincho",serif;font-weight:700;padding-right:80px;flex-wrap:wrap}
+.tk-r b{font-size:25px;line-height:1.15}
+.tk-r i{font-style:normal;font-size:16px;color:#b8433a}
+.tk-v{font-size:12px;color:#3e6a50;padding-right:80px}
+.tk-f{font-size:12px;display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;padding-right:80px}
+.tk-f span{background:rgba(255,255,255,.55);border-radius:6px;padding:1px 7px}
+.tk svg.ill{position:absolute;right:8px;top:22px;width:72px;height:72px}
+.tk .valid{position:absolute;right:12px;bottom:12px;font-size:10px;color:#b8433a;border:1px solid #b8433a;border-radius:4px;padding:0 5px;transform:rotate(6deg);background:rgba(255,255,255,.6)}
+/* 路線図 */
+.route svg{width:100%;height:auto;display:block}
+.route .pulse{animation:pulse 1.8s ease-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes pulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(3);opacity:0}}
+/* 御朱印 */
+.stamps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 12px;margin-top:6px}
+.stp{border:none;background:none;padding:0;text-align:center;font-size:11px;color:var(--sub)}
+.stp .slot{aspect-ratio:1;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;position:relative;background:var(--washi);margin-bottom:5px;font-family:"Shippori Mincho",serif;font-size:13px;color:var(--sub)}
+.stp .seal{position:absolute;inset:7%;border-radius:50%;border:3px double var(--red);color:var(--red);display:grid;place-items:center;align-content:center;
+  font-family:"Shippori Mincho",serif;font-weight:700;font-size:14px;line-height:1.15;transform:rotate(-12deg);background:rgba(184,67,58,.07)}
+.stp .seal small{display:block;font-size:10px;font-weight:600}
+.stp.gold .seal{border-color:var(--gold);color:var(--gold);background:rgba(192,154,78,.12)}
+.stp.fresh .seal{animation:stamp .4s cubic-bezier(.3,1.5,.6,1)}
+@keyframes stamp{0%{transform:scale(1.9) rotate(-35deg);opacity:0}100%{transform:scale(1) rotate(-12deg);opacity:1}}
+/* 旅の記録 */
+.rec{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rec div{background:var(--washi);border-radius:12px;padding:10px 4px;text-align:center;font-size:11px;color:var(--sub)}
+.rec b{display:block;font-size:20px;color:var(--ink);font-family:"Shippori Mincho",serif}
+.rec .wide{grid-column:span 3}
 </style>
 </head>
 <body>
@@ -141,6 +200,7 @@ nav button.on{color:var(--red);font-weight:700}
   <button data-v="tool"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.4-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.6 2.5 2 2.5.9 2.5 2-1 2-2.5 2c-1.2 0-2.1-.6-2.6-1.6M12 6.5v1.5M12 16v1.5"/></svg>家計簿</button>
 </nav>
 <div class="toast" id="toast"></div>
+<div id="snow" aria-hidden="true"></div>
 
 <!-- Firebase（家計簿の同期用）。設定は下の FIREBASE_CONFIG に入れる -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -324,6 +384,100 @@ const yen = n => (Math.round(n)||0).toLocaleString("ja-JP")+"円";
 function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("on"),1800); }
 function daysBetween(a,b){ return Math.round((Date.parse(b)-Date.parse(a))/86400000); }
 
+
+/* ============ 儀式感の部品 ============ */
+const TK = [
+ {from:"台北",to:"名古屋",via:"桃園 → 中部国際空港",by:"✈ CI154",ill:"torii"},
+ {from:"名古屋",to:"金沢",via:"名鉄バスセンター → 金沢駅西口",by:"🚌 高速バス",ill:"machiya"},
+ {from:"金沢",to:"金沢",via:"市内めぐり・御朱印めぐり",by:"🚶 徒歩・バス",ill:"yukitsuri"},
+ {from:"金沢",to:"和倉温泉",via:"七尾線 経由",by:"🚃 花嫁のれん",ill:"onsen"},
+ {from:"和倉温泉",to:"富山",via:"氷見・雨晴海岸 経由",by:"🚗 レンタカー",ill:"buri"},
+ {from:"富山",to:"台北",via:"富山きときと空港 → 桃園",by:"✈ CI171",ill:"plane"}
+];
+const ILL = {
+ torii:`<svg class="ill" viewBox="0 0 80 80"><circle cx="40" cy="44" r="30" fill="#fff" opacity=".55"/><path d="M12 22 Q40 14 68 22" stroke="#b8433a" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M18 31h44" stroke="#b8433a" stroke-width="4"/><path d="M24 24v42M56 24v42" stroke="#b8433a" stroke-width="5"/><path d="M38 31v-7h4v7" fill="#2b3a4a"/><path d="M8 68h64" stroke="#5b7590" stroke-width="2"/></svg>`,
+ machiya:`<svg class="ill" viewBox="0 0 80 80"><circle cx="40" cy="44" r="30" fill="#fff" opacity=".55"/><path d="M10 34 L40 18 L70 34Z" fill="#2b3a4a"/><rect x="16" y="34" width="48" height="32" fill="#8b5a3c"/><g stroke="#5a3826" stroke-width="1.6">${[20,24,28,32,36,44,48,52,56,60].map(x=>`<path d="M${x} 38v26"/>`).join("")}</g><rect x="37" y="44" width="6" height="22" fill="#2b3a4a"/><circle cx="40" cy="40" r="3.5" fill="#e8b04a"/><path d="M10 34 L40 18 L70 34" stroke="#fff" stroke-width="2" fill="none"/></svg>`,
+ yukitsuri:`<svg class="ill" viewBox="0 0 80 80"><circle cx="40" cy="44" r="30" fill="#fff" opacity=".55"/><path d="M40 8v58" stroke="#8b5a3c" stroke-width="2.5"/><g stroke="#c09a4e" stroke-width="1">${[-26,-18,-10,-3,3,10,18,26].map(d=>`<path d="M40 9 L${40+d} 52"/>`).join("")}</g><ellipse cx="40" cy="54" rx="28" ry="9" fill="#4f7a5a"/><ellipse cx="40" cy="50" rx="22" ry="7" fill="#5f8f6a"/><ellipse cx="40" cy="48" rx="20" ry="4" fill="#fff" opacity=".9"/><path d="M38 60h4v8h-4z" fill="#5a3826"/></svg>`,
+ onsen:`<svg class="ill" viewBox="0 0 80 80"><circle cx="40" cy="44" r="30" fill="#fff" opacity=".55"/><rect x="12" y="12" width="56" height="26" rx="2" fill="#b8433a"/><path d="M40 12v26" stroke="#fff" stroke-width="2"/><circle cx="26" cy="24" r="5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="54" cy="24" r="5" fill="none" stroke="#fff" stroke-width="2"/><path d="M22 66 Q40 74 58 66 L58 58 L22 58Z" fill="#5b7590"/><g stroke="#6b7a88" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M30 54c-4-4 4-6 0-10"/><path d="M40 54c-4-4 4-6 0-10"/><path d="M50 54c-4-4 4-6 0-10"/></g></svg>`,
+ buri:`<svg class="ill" viewBox="0 0 80 80"><circle cx="40" cy="44" r="30" fill="#fff" opacity=".55"/><path d="M6 46 L22 24 L30 32 L44 14 L58 32 L66 26 L76 46Z" fill="#dfe7ee" stroke="#5b7590" stroke-width="1.5"/><path d="M38 20 L44 14 L50 20 L46 19 L44 22 L42 19Z" fill="#fff"/><path d="M10 50h60" stroke="#5b7590" stroke-width="2"/><path d="M16 62 Q36 48 58 60 L68 54 L66 62 L68 70 L58 64 Q36 76 16 62Z" fill="#2b3a4a"/><path d="M18 62 Q36 56 58 61" stroke="#e8b04a" stroke-width="2.5" fill="none"/><circle cx="23" cy="60" r="1.6" fill="#fff"/></svg>`,
+ plane:`<svg class="ill" viewBox="0 0 80 80"><circle cx="40" cy="44" r="30" fill="#fff" opacity=".55"/><path d="M14 46 L66 26 Q72 24 70 30 L30 56 L22 54 L36 44 L18 50Z" fill="#5b7590"/><path d="M40 40 L46 22 L52 24 L48 36Z" fill="#2b3a4a"/><rect x="18" y="58" width="22" height="16" rx="2" fill="#b8433a"/><path d="M24 58v-4h10v4" stroke="#b8433a" stroke-width="2" fill="none"/><rect x="44" y="60" width="16" height="14" rx="2" fill="#c09a4e"/><path d="M48 60v-3h8v3" stroke="#c09a4e" stroke-width="2" fill="none"/></svg>`
+};
+const PLANE = `<svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="rotate(90 12 12)"/></svg>`;
+function boardingPass(n){
+  return `<div class="bp"><div class="bp-top"><span>BOARDING PASS ／ 搭乗券</span><b>CHINA AIRLINES</b></div>
+   <div class="bp-main"><div class="bp-city"><b>TPE</b><span>台北（桃園）</span></div>
+     <div class="bp-plane">${PLANE}</div>
+     <div class="bp-city r"><b>NGO</b><span>名古屋（中部）</span></div></div>
+   <div class="bp-grid"><div>FLIGHT<b>CI154</b></div><div>DATE<b>09 DEC</b></div><div>DEP<b>07:40</b></div><div>ARR<b>11:10</b></div></div>
+   <div class="bp-tear"></div>
+   <div class="bp-stub"><div class="bp-count">出発まで<br><b>${n}</b> 日</div>
+     <div style="text-align:right"><div class="barcode"></div><div class="muted" style="font-size:10px;letter-spacing:.15em;margin-top:3px">EMEBJR</div></div></div></div>`;
+}
+function ticket(i, opt={}){
+  const t = TK[i], d = DAYS[i];
+  const route = t.from===t.to ? `<b>${t.from}</b><i>⇄</i><b style="font-size:18px">市内</b>` : `<b>${t.from}</b><i>→</i><b>${t.to}</b>`;
+  return `<div class="tk">${opt.valid?'<span class="valid">本日有効</span>':""}
+   <div class="tk-h"><span>乗 車 券 ・ DAY ${i+1}</span><b>${md(d.date)}（${d.w}）</b></div>
+   <div class="tk-r">${route}</div>
+   <div class="tk-v">${esc(t.via)}</div>
+   <div class="tk-f"><span>${t.by}</span>${d.stay?`<span>🛏 ${esc(d.stay)}</span>`:`<span>おかえり</span>`}</div>
+   ${ILL[t.ill]}</div>`;
+}
+// 進行状況：-1=出発前 / 0〜5=旅行中の日 / 6=帰国後
+function tripPos(){ const n=jstNow(); if(n.date<DAYS[0].date) return -1; if(n.date>DAYS[5].date) return 6; return DAYS.findIndex(d=>d.date===n.date); }
+function routeSVG(pos){
+  const N = [{k:"名古屋",x:250,y:198,dy:5,dx:-46},{k:"金沢",x:112,y:126,dx:-34,dy:4},{k:"和倉温泉",x:184,y:60,dx:8,dy:4},
+             {k:"氷見",x:186,y:98,dx:-30,dy:4},{k:"雨晴",x:198,y:110,dx:-30,dy:12},{k:"富山",x:242,y:124,dx:8,dy:4}];
+  const SEG = [[0,1,1],[1,2,3],[2,3,4],[3,4,4],[4,5,4]]; // [from,to,その区間を移動する日index]
+  const reach = pos<0?-1: pos>=6?5 : [0,1,1,2,5,5][pos];
+  const cur = pos<0||pos>=6 ? -1 : [0,1,1,2,4,5][pos];
+  const segs = SEG.map(([a,b,day])=>{
+    const done = pos>=0 && pos>=day;
+    const A=N[a],B=N[b];
+    return `<path d="M${A.x} ${A.y} L${B.x} ${B.y}" stroke="${done?"#b8433a":"#9aa7b3"}" stroke-width="${done?3:2}" ${done?"":'stroke-dasharray="5 5"'} fill="none" stroke-linecap="round"/>`;
+  }).join("");
+  const nodes = N.map((n,i)=>{
+    const visited = pos>=6 || (pos>=0 && (i<=reach || (pos>=4 && i<=5)));
+    return `<g>${i===cur?`<circle cx="${n.x}" cy="${n.y}" r="6" fill="#b8433a" class="pulse"/>`:""}
+      <circle cx="${n.x}" cy="${n.y}" r="${i===cur?7:5}" fill="${visited?"#b8433a":"var(--paper)"}" stroke="#b8433a" stroke-width="2"/>
+      <text x="${n.x+n.dx}" y="${n.y+n.dy}" font-size="12" font-weight="700" fill="var(--ink)" font-family="Shippori Mincho,serif">${n.k}</text></g>`;
+  }).join("");
+  return `<div class="card route"><h3 style="display:flex;justify-content:space-between"><span>旅のルート</span><span class="muted">${pos<0?"まもなく出発":pos>=6?"全行程 完了":"DAY "+(pos+1)+" 進行中"}</span></h3>
+   <svg viewBox="0 0 320 222" role="img" aria-label="旅のルート">
+    <path d="M0 0 H320 V96 C300 104 275 112 252 113 C228 114 210 108 200 100 C190 92 182 84 186 74 C190 64 210 58 214 44 C218 30 200 18 180 20 C160 22 148 40 140 66 C132 92 118 112 96 128 C70 146 40 158 0 170 Z" fill="var(--sky)"/>
+    <path d="M320 96 C300 104 275 112 252 113 C228 114 210 108 200 100 C190 92 182 84 186 74 C190 64 210 58 214 44 C218 30 200 18 180 20 C160 22 148 40 140 66 C132 92 118 112 96 128 C70 146 40 158 0 170" stroke="#5b7590" stroke-width="1.5" fill="none"/>
+    <text x="40" y="60" font-size="11" fill="#5b7590" letter-spacing="4" font-family="Shippori Mincho,serif">日 本 海</text>
+    <text x="214" y="92" font-size="9" fill="#5b7590" font-family="Shippori Mincho,serif">富山湾</text>
+    <g transform="translate(262 140)"><path d="M0 34 L18 6 L28 18 L40 0 L56 34Z" fill="#dfe7ee" stroke="#5b7590" stroke-width="1.2"/><path d="M34 9 L40 0 L46 9 L42 8 L40 11 L38 8Z" fill="#fff"/><text x="4" y="46" font-size="9" fill="var(--sub)">立山連峰</text></g>
+    ${segs}${nodes}
+    <text x="150" y="176" font-size="9" fill="var(--sub)" transform="rotate(28 150 176)">高速バス</text>
+   </svg></div>`;
+}
+function recordHTML(){
+  const pos = tripPos(), now = jstNow();
+  let meals=0;
+  DAYS.forEach(d=>d.items.forEach(it=>{
+    if(it[2]!=="meal"||/^朝食/.test(it[1])) return;
+    if(d.date<now.date || (d.date===now.date && toMin(it[0])<=now.min)) meals++;
+  }));
+  const sh = checks("shuin"); const shN = LISTS.shuin.items.filter((_,i)=>sh["b"+i]||sh[i]).length;
+  const s = settle(); const food = EXP.filter(e=>e.cat==="food").reduce((a,e)=>a+e.amount,0);
+  const days = pos<0?0:pos>=6?6:pos+1;
+  return `<div class="card"><h3>旅の記録${pos>=0&&pos<6?"（途中経過）":""}</h3><div class="rec">
+    <div><b>${days}<small style="font-size:12px">/6</small></b>日目</div>
+    <div><b>${meals}</b>軒 食べた</div>
+    <div><b>${shN}<small style="font-size:12px">/5</small></b>御朱印</div>
+    <div class="wide"><b>${yen(s.total)}</b>使ったお金（うち食事 ${yen(food)}）</div>
+    <div><b>✈ 2</b>飛行機</div><div><b>🚃 🚌</b>列車・バス</div><div><b>🚗 1</b>ドライブ</div>
+  </div></div>`;
+}
+function initSnow(){
+  const el = $("#snow"); if(!el || el.childElementCount) return;
+  let h=""; for(let i=0;i<26;i++){ const sz=(2+Math.random()*3.5).toFixed(1);
+    h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;width:${sz}px;height:${sz}px;--dx:${(Math.random()*60-30).toFixed(0)}px;animation-duration:${(9+Math.random()*10).toFixed(1)}s;animation-delay:-${(Math.random()*18).toFixed(1)}s"></i>`; }
+  el.innerHTML=h;
+}
+
 /* ============ 行程描画 ============ */
 function itemHTML(it, state){
   const [tm,ttl,type,note,q,url,flag] = it;
@@ -347,47 +501,48 @@ function renderPlan(){
     return itemHTML(it,st);
   }).join("");
   $("#v-plan").innerHTML = `<div class="chips">${chips}</div>
-   <div class="dayhead"><div><div class="muted">DAY ${planIdx+1}・${md(d.date)}（${d.w}）</div><h2 class="mincho">${esc(d.city)}</h2></div>
-   ${d.stay?`<span class="pill">🛏 ${esc(d.stay)}</span>`:""}</div>
+   ${ticket(planIdx,{valid:ti===planIdx})}
    <div class="tl">${items}</div>
-   <div class="muted"><span class="flag">●</span> は未予約・未確認の項目</div>`;
+   <div class="muted" style="margin-bottom:12px"><span class="flag">●</span> は未予約・未確認の項目</div>
+   ${tripPos()>=0?recordHTML():""}`;
   $("#v-plan").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{planIdx=+c.dataset.i;renderPlan();scrollTo(0,0);});
 }
 
 /* ============ 今日 ============ */
 function renderToday(){
-  const now = jstNow();
-  const start = DAYS[0].date, end = DAYS[DAYS.length-1].date;
+  const now = jstNow(), pos = tripPos();
   let html = "";
-  if(now.date < start){
-    const n = daysBetween(now.date,start);
+  if(pos<0){
+    const n = daysBetween(now.date,DAYS[0].date);
     const ups = DEADLINES.filter(x=>x[0]>=now.date).slice(0,4)
       .map(x=>`<div class="row"><div class="tx"><b>${md(x[0])}</b>　${esc(x[1])}</div></div>`).join("");
     const ck = checks("todo"); const todo = LISTS.todo.items.map((t,i)=>({t,i})).filter(o=>!(ck["b"+o.i]||ck[o.i]));
-    html += `<div class="card hero"><div class="snow"></div>${mtnSVG()}
-      <div style="font-size:13px;letter-spacing:.1em;opacity:.85">出発まで</div>
-      <div class="big mincho">あと ${n} 日</div>
-      <div style="font-size:13px;opacity:.9;margin-top:4px">12/9（水）CI154 07:40 桃園発</div></div>`;
+    html += boardingPass(n);
+    html += routeSVG(pos);
     html += `<div class="card"><h3>近い期限</h3>${ups||'<div class="muted">なし</div>'}</div>`;
     html += `<div class="card"><h3>残りのやること（${todo.length}件）</h3>${
       todo.slice(0,6).map(o=>`<div class="row"><div class="tx">${esc(o.t)}</div></div>`).join("")||'<div class="muted">すべて完了</div>'}
       <div style="margin-top:8px"><button class="btn ghost" onclick="go('list')">リストを開く</button></div></div>`;
-    html += `<div class="card"><h3>天気（旅行日）</h3><div id="wx-today" class="muted">読み込み中…</div></div>`;
-  } else if(now.date > end){
-    html += `<div class="card hero"><div class="snow"></div>${mtnSVG()}<div class="big mincho">おかえりなさい</div>
-      <div style="margin-top:6px;opacity:.9">北陸の冬、おつかれさまでした。</div></div>`;
+    html += `<div class="card"><h3>旅行中の天気</h3><div id="wx-today" class="muted">読み込み中…</div></div>`;
+  } else if(pos>=6){
+    html += `<div class="card hero"><div class="snow"></div>${mtnSVG()}<div style="font-size:12px;letter-spacing:.2em;opacity:.85">2026.12.09 – 12.14</div>
+      <div class="big mincho" style="font-size:32px">おかえりなさい</div>
+      <div style="margin-top:6px;opacity:.9">食べて、湯に浸かって、また食べた6日間。</div></div>`;
+    html += recordHTML();
+    html += routeSVG(pos);
     html += `<div class="card"><h3>家計簿のまとめ</h3><div id="sum-today"></div></div>`;
   } else {
-    const i = DAYS.findIndex(d=>d.date===now.date); const d = DAYS[i];
-    let nextI = d.items.findIndex(it=>toMin(it[0])>=now.min);
-    let curI = nextI===-1 ? d.items.length-1 : nextI-1;
+    const d = DAYS[pos];
+    const nextI = d.items.findIndex(it=>toMin(it[0])>=now.min);
+    const curI = nextI===-1 ? d.items.length-1 : nextI-1;
     const nx = nextI>=0 ? d.items[nextI] : null;
-    html += `<div class="card hero"><div class="snow"></div>${mtnSVG()}
-      <div style="font-size:13px;letter-spacing:.1em;opacity:.85">DAY ${i+1}・${md(d.date)}（${d.w}）</div>
-      <div class="big mincho" style="font-size:30px">${esc(d.city)}</div>
-      ${nx?`<div style="margin-top:8px;font-size:14px">次は <b>${nx[0]}</b>　${esc(nx[1])}<br><span style="opacity:.85">あと ${toMin(nx[0])-now.min} 分</span></div>`
-          :`<div style="margin-top:8px">今日の予定はおしまい。おやすみなさい</div>`}
-      ${d.stay?`<div style="margin-top:6px;font-size:12px;opacity:.85">🛏 ${esc(d.stay)}</div>`:""}</div>`;
+    html += ticket(pos,{valid:true});
+    html += `<div class="card hero" style="padding:12px 14px"><div class="snow"></div>
+      ${nx?`<div style="font-size:12px;letter-spacing:.15em;opacity:.85">つぎは</div>
+        <div class="mincho" style="font-size:20px;font-weight:700;margin:2px 0">${nx[0]}　${esc(nx[1])}</div>
+        <div style="font-size:13px;opacity:.9">あと ${toMin(nx[0])-now.min} 分</div>`
+      :`<div class="mincho" style="font-size:18px">今日の予定はおしまい。おやすみなさい</div>`}</div>`;
+    html += routeSVG(pos);
     html += `<div class="card"><h3>天気</h3><div id="wx-today" class="muted">読み込み中…</div></div>`;
     html += `<div class="tl">${d.items.map((it,k)=>itemHTML(it, k<curI?"past":k===curI?"now":k===nextI?"next":"")).join("")}</div>`;
   }
@@ -451,9 +606,31 @@ function renderBook(){
 const checks = k => LS.get("chk:"+k,{});
 const extras = k => LS.get("ext:"+k,[]);
 let listTab = "todo";
+let freshStamp = null;
+function stampHTML(){
+  const ch = checks("shuin");
+  const names = [["熱田神宮","12/9"],["宇多須神社","12/10"],["尾山神社","12/11"],["石浦神社","12/11"],["金澤神社","12/11"]];
+  const n = names.filter((_,i)=>ch["b"+i]||ch[i]).length;
+  return `<div class="card"><h3 style="display:flex;justify-content:space-between"><span>御朱印帳</span><span class="pill ${n===5?"gold":""}">${n} / 5</span></h3>
+   <div class="muted">いただいたらタップして押印</div>
+   <div class="stamps">${names.map(([k,d],i)=>{ const v=ch["b"+i]||ch[i]; const dt = typeof v==="number"&&v>1 ? new Date(v) : null;
+     return `<button class="stp ${i===4?"gold":""} ${freshStamp===i?"fresh":""}" data-s="${i}"><div class="slot">${v?`<div class="seal">${k.replace("神社","").replace("神宮","")}<small>${i===4?"金箔":"奉拝"}</small><small>${dt?(dt.getMonth()+1)+"."+dt.getDate():""}</small></div>`:k.slice(0,2)}</div>${k}<br>${d}</button>`;}).join("")}</div>
+   ${n===5?'<div style="text-align:center;margin-top:12px" class="mincho">🎉 金沢・名古屋の御朱印 コンプリート</div>':""}</div>`;
+}
 function renderList(){
   const keys = Object.keys(LISTS);
-  const seg = `<div class="seg" style="margin-bottom:12px">${keys.map(k=>`<button data-k="${k}" class="${k===listTab?"on":""}">${LISTS[k].title}</button>`).join("")}</div>`;
+  const seg = `<div class="seg" style="margin-bottom:12px">${keys.map(k=>`<button data-k="${k}" class="${k===listTab?"on":""}">${({todo:"やること",bag:"持ち物",shuin:"御朱印帳",gift:"お土産"}[k])}</button>`).join("")}</div>`;
+  if(listTab==="shuin"){
+    $("#v-list").innerHTML = seg + stampHTML();
+    $("#v-list").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{listTab=b.dataset.k;renderList();});
+    $("#v-list").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.s, x=checks("shuin"), on=x["b"+i]||x[i];
+      if(on){ if(!confirm("押印を取り消しますか？")) return; delete x["b"+i]; delete x[i]; freshStamp=null; }
+      else { x["b"+i]=Date.now(); freshStamp=i; if(navigator.vibrate) navigator.vibrate(30); }
+      LS.set("chk:shuin",x); renderList(); freshStamp=null;
+    });
+    return;
+  }
   const L = LISTS[listTab], ch = checks(listTab), ex = extras(listTab);
   const all = [...L.items.map((t,i)=>({t,id:"b"+i,base:1})), ...ex.map(o=>({t:o.t,id:o.id,base:0}))];
   // 既存の数値キー（旧形式）にも対応
@@ -590,6 +767,7 @@ $("#nav").querySelectorAll("button").forEach(b=>b.onclick=()=>go(b.dataset.v));
 (function start(){
   const now=jstNow(); const ti=DAYS.findIndex(d=>d.date===now.date); planIdx = ti>=0?ti:0;
   initStore();
+  initSnow();
   go(LS.get("tab","today"));
   setInterval(()=>{ if($("#v-today").classList.contains("on")) renderToday(); }, 60000);
   if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
