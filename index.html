@@ -384,15 +384,16 @@ const DAYS = [
 ];
 
 const BOOK = {
- // 旅費（2612北陸6日.xlsx「フライト&ホテル」より）。cur: TWD / JPY、st: 済=支払・予約済 / 未=未予約・見積
+ // 旅費（2612北陸6日.xlsx「フライト&ホテル」＋2026/12/5 確認分）。cur: TWD / JPY、st: 済=支払済 / 未=未払い
  costs:[
   {g:"フライト",t:"中華航空 CI154 / CI171（往復）",cur:"TWD",v:27760,st:"済"},
   {g:"宿泊",t:"ベッセルホテルカンパーナ名古屋（12/9）",cur:"TWD",v:2932,st:"済"},
   {g:"宿泊",t:"Soki Kanazawa（12/10〜2泊）",cur:"TWD",v:5212,st:"済"},
   {g:"宿泊",t:"ゆけむりの宿 美湾荘（12/12・朝食付）",cur:"TWD",v:5600,st:"済"},
   {g:"宿泊",t:"ホテルヴィスキオ富山（12/13）",cur:"TWD",v:1865,st:"済"},
-  {g:"交通",t:"高速バス 名古屋→金沢（4,200円×2）",cur:"JPY",v:8400,st:"済"},
+  {g:"交通",t:"高速バス 名古屋→金沢（4,400円×2）",cur:"JPY",v:8800,st:"済"},
   {g:"交通",t:"花嫁のれん1号（2,900円×2）",cur:"JPY",v:5800,st:"済"},
+  {g:"交通",t:"花嫁のれん 和軽食セット（3,800円×2）",cur:"JPY",v:7600,st:"済"},
   {g:"交通",t:"日産レンタカー 和倉→富山（見積）",cur:"JPY",v:19437,st:"未"},
   {g:"交通",t:"富山駅→富山空港 バス（470円×2）",cur:"JPY",v:940,st:"未"}
  ],
@@ -407,10 +408,10 @@ const BOOK = {
   {id:"h4",t:"ホテルヴィスキオ富山",d:"12/13（日）1泊",kv:[["予約","Klook"],["予約番号","QCV281578"],["料金","TWD 1,865"],["キャンセル","12/10 16:00まで（手数料TWD1,119）"]],q:"ホテルヴィスキオ富山"}
  ],
  trans:[
-  {id:"t1",t:"高速バス 名古屋 → 金沢",d:"12/10（木）08:30 名鉄BC 3F 6番 → 12:28 金沢駅西口",kv:[["料金","4,200円×2＝8,400円"]],u:"https://www.highwaybus.com/gp/reservation/rsvPlanList?lineId=650"},
-  {id:"t2",t:"花嫁のれん1号",d:"12/12（土）11:00 金沢 → 12:31 和倉温泉",kv:[["料金","2,900円×2＝5,800円"],["食事","和軽食セット3,800円／スイーツセット2,450円（4日前まで）"]],u:"https://www.jr-odekake.net/railroad/kankoutrain/hanayomenoren/reservation/"},
+  {id:"t1",t:"高速バス 名古屋 → 金沢",d:"12/10（木）08:30 名鉄BC 3F 6番 → 12:28 金沢駅西口",kv:[["料金","4,400円×2＝8,800円（支払済）"]],u:"https://www.highwaybus.com/gp/reservation/rsvPlanList?lineId=650"},
+  {id:"t2",t:"花嫁のれん1号",d:"12/12（土）11:00 金沢 → 12:31 和倉温泉",kv:[["料金","2,900円×2＝5,800円（支払済）"],["食事","和軽食セット 3,800円×2＝7,600円（支払済）"]],u:"https://www.jr-odekake.net/railroad/kankoutrain/hanayomenoren/reservation/"},
   {id:"t3",t:"日産レンタカー（乗り捨て）",d:"12/13（日）10:00 和倉駅前 → 17:00 富山駅前",kv:[["車種","P0クラス デイズ（軽）"],["見積","基本6,237＋乗捨11,000＋補償2,200＝19,437円"],["注意","スタッドレス標準／台湾免許＋JAF日本語翻訳文／軽は荷室小"]]},
-  {id:"t4",t:"富山駅 → 富山空港 バス",d:"12/14（月）10:20 → 10:44",kv:[["料金","470円×2＝940円"],["予約","不要"]]}
+  {id:"t4",t:"富山駅 → 富山空港 バス",d:"12/14（月）10:20 → 10:44",kv:[["料金","470円×2＝940円（未払い・当日払い）"],["予約","不要"]]}
  ],
  food:[
   {id:"r1",t:"焼肉三國 本店（大須）",d:"12/9（水）18:00",q:"和牛ホルモン焼 三國 本店 大須"},
@@ -758,7 +759,7 @@ async function loadWeather(){
 }
 
 /* ============ 予約 ============ */
-function bookDone(){ return LS.get("bookdone",{}); }
+function bookDone(){ return Object.assign({t1:1,t2:1}, LS.get("bookdone",{})); }
 function renderBook(){
   const done = bookDone();
   const st = id => `<button class="status ${done[id]?"on":"off"}" data-b="${id}" style="border:none">${done[id]?"予約済":"未予約"}</button>`;
@@ -1085,8 +1086,8 @@ function costHTML(){
    </div>
    ${rows}
    <div class="sum" style="border-top:1px solid var(--line);margin-top:6px;padding-top:8px;font-size:13px"><span>うち円払い（交通）</span><span>${yen(jpy)}</span></div>
-   <div class="sum" style="font-size:13px"><span>支払・予約済み</span><span>TWD ${done.toLocaleString()}</span></div>
-   <div class="muted" style="margin-top:4px"><span class="flag">●</span> は未予約・見積。花嫁のれんの食事セットは含まず。旅行中の支出は家計簿の合計</div></div>`;
+   <div class="sum" style="font-size:13px"><span>支払済み</span><span>TWD ${done.toLocaleString()}</span></div>
+   <div class="muted" style="margin-top:4px"><span class="flag">●</span> は未払い（レンタカーは見積・未予約）。旅行中の支出は家計簿の合計</div></div>`;
 }
 
 /* ============ ナビ ============ */
