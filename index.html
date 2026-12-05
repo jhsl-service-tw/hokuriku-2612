@@ -384,8 +384,20 @@ const DAYS = [
 ];
 
 const BOOK = {
+ // 旅費（2612北陸6日.xlsx「フライト&ホテル」より）。cur: TWD / JPY、st: 済=支払・予約済 / 未=未予約・見積
+ costs:[
+  {g:"フライト",t:"中華航空 CI154 / CI171（往復）",cur:"TWD",v:27760,st:"済"},
+  {g:"宿泊",t:"ベッセルホテルカンパーナ名古屋（12/9）",cur:"TWD",v:2932,st:"済"},
+  {g:"宿泊",t:"Soki Kanazawa（12/10〜2泊）",cur:"TWD",v:5212,st:"済"},
+  {g:"宿泊",t:"ゆけむりの宿 美湾荘（12/12・朝食付）",cur:"TWD",v:5600,st:"済"},
+  {g:"宿泊",t:"ホテルヴィスキオ富山（12/13）",cur:"TWD",v:1865,st:"済"},
+  {g:"交通",t:"高速バス 名古屋→金沢（4,200円×2）",cur:"JPY",v:8400,st:"済"},
+  {g:"交通",t:"花嫁のれん1号（2,900円×2）",cur:"JPY",v:5800,st:"済"},
+  {g:"交通",t:"日産レンタカー 和倉→富山（見積）",cur:"JPY",v:19437,st:"未"},
+  {g:"交通",t:"富山駅→富山空港 バス（470円×2）",cur:"JPY",v:940,st:"未"}
+ ],
  flights:[
-  {t:"CI154 台北 → 名古屋",d:"12/9（水）07:40 → 11:10",kv:[["予約番号","EMEBJR"],["航空券番号","2972426683667"],["区間","TPE → NGO"]]},
+  {t:"CI154 台北 → 名古屋",d:"12/9（水）07:40 → 11:10",kv:[["予約番号","EMEBJR"],["航空券番号","2972426683667"],["区間","TPE → NGO"],["料金","TWD 27,760（往復）"]]},
   {t:"CI171 富山 → 台北",d:"12/14（月）12:15 → 14:55",kv:[["予約番号","EMEBJR"],["航空券番号","2972426683667"],["区間","TOY → TPE"]]}
  ],
  hotels:[
@@ -751,7 +763,7 @@ function renderBook(){
   const done = bookDone();
   const st = id => `<button class="status ${done[id]?"on":"off"}" data-b="${id}" style="border:none">${done[id]?"予約済":"未予約"}</button>`;
   const kv = arr => `<dl class="kv">${arr.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
-  let h = banner("book","予約","フライト・宿・交通・食事") + `<div class="sec-t">${li("plane")}フライト（中華航空）</div>`;
+  let h = banner("book","予約","フライト・宿・交通・食事") + costHTML() + `<div class="sec-t">${li("plane")}フライト（中華航空）</div>`;
   h += BOOK.flights.map(f=>`<div class="card"><h3>${esc(f.t)} <span class="pill ok">発券済</span></h3><div class="muted" style="margin-bottom:6px">${esc(f.d)}</div>${kv(f.kv)}</div>`).join("");
   h += `<div class="sec-t">${li("bed")}宿泊</div>`;
   h += BOOK.hotels.map(x=>`<div class="card"><h3>${esc(x.t)} <span class="pill ok">予約済</span></h3><div class="muted" style="margin-bottom:6px">${esc(x.d)}</div>${kv(x.kv)}
@@ -877,6 +889,8 @@ function renderTool(){
      </div>
      <button class="btn red" id="e-add" style="width:100%">追加する</button></div>
    ${listH || '<div class="muted" style="text-align:center;padding:12px">まだ支出はありません</div>'}
+   <div class="sec-t">旅費まとめ</div>
+   ${costHTML()}
    <div class="sec-t">換算</div>
    <div class="card"><div class="grid2"><input type="number" id="cv-jpy" inputmode="decimal" placeholder="円"><input type="number" id="cv-twd" inputmode="decimal" placeholder="台湾ドル"></div>
      <div class="add" style="align-items:center"><span class="muted" style="white-space:nowrap">1円 =</span><input type="number" id="cv-rate" step="0.0001" value="${rate}"><span class="muted">TWD</span></div></div>
@@ -1045,6 +1059,34 @@ function refreshView(force){
   const a=document.activeElement;
   if(!force && a && sec && sec.contains(a) && (a.tagName==="INPUT"||a.tagName==="TEXTAREA")) return;
   if(R[v]) R[v]();
+}
+
+
+/* ============ 旅費まとめ ============ */
+function costHTML(){
+  const rate = LS.get("rate",0.2015), C = BOOK.costs;
+  const twd = c => c.cur==="TWD" ? c.v : Math.round(c.v*rate);
+  const fmt = c => c.cur==="TWD" ? "TWD "+c.v.toLocaleString() : yen(c.v);
+  const groups = [...new Set(C.map(c=>c.g))];
+  const sumT = arr => arr.reduce((a,c)=>a+twd(c),0);
+  const pre = sumT(C), done = sumT(C.filter(c=>c.st==="済"));
+  const jpy = C.filter(c=>c.cur==="JPY").reduce((a,c)=>a+c.v,0);
+  const spent = EXP.reduce((a,e)=>a+e.amount,0);
+  const rows = groups.map(g=>{
+    const it = C.filter(c=>c.g===g);
+    return `<div class="dq" style="display:flex;justify-content:space-between"><span>${g}</span><span>TWD ${sumT(it).toLocaleString()}</span></div>`+
+      it.map(c=>`<div class="sum" style="font-size:13px;padding:3px 0"><span>${c.st==="未"?'<span class="flag">● </span>':""}${esc(c.t)}</span><span style="white-space:nowrap;padding-left:8px">${fmt(c)}</span></div>`).join("");
+  }).join("");
+  return `<div class="card"><h3 style="display:flex;justify-content:space-between"><span>旅費まとめ</span><span class="muted" style="font-weight:400">1円＝${rate} TWD</span></h3>
+   <div class="rec" style="margin-bottom:6px">
+     <div><b style="font-size:17px">${pre.toLocaleString()}</b>事前の旅費 TWD</div>
+     <div><b style="font-size:17px">${Math.round(spent*rate).toLocaleString()}</b>旅行中の支出 TWD</div>
+     <div><b style="font-size:17px">${(pre+Math.round(spent*rate)).toLocaleString()}</b>合計 TWD</div>
+   </div>
+   ${rows}
+   <div class="sum" style="border-top:1px solid var(--line);margin-top:6px;padding-top:8px;font-size:13px"><span>うち円払い（交通）</span><span>${yen(jpy)}</span></div>
+   <div class="sum" style="font-size:13px"><span>支払・予約済み</span><span>TWD ${done.toLocaleString()}</span></div>
+   <div class="muted" style="margin-top:4px"><span class="flag">●</span> は未予約・見積。花嫁のれんの食事セットは含まず。旅行中の支出は家計簿の合計</div></div>`;
 }
 
 /* ============ ナビ ============ */
