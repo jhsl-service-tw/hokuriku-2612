@@ -1,8 +1,8 @@
 // オフライン用キャッシュ。内容を更新したら VERSION を変える
-const VERSION = "v10";
+const VERSION = "v11";
 const CORE = ["./", "index.html", "manifest.json", "icon.svg", "icon-180.png", "icon-192.png", "icon-512.png",
-  "assets/scenes/day1-atsuta-shrine.png", "assets/scenes/day2-kanazawa-chaya.png", "assets/scenes/day3-kanazawa-shrine.png",
-  "assets/scenes/day4-wakura-onsen.png", "assets/scenes/day5-amarahashi-coast.png", "assets/scenes/day6-fugan-canal-park.png"];
+  "assets/scenes/wc/day1.jpg", "assets/scenes/wc/day2.jpg", "assets/scenes/wc/day3.jpg",
+  "assets/scenes/wc/day4.jpg", "assets/scenes/wc/day5.jpg", "assets/scenes/wc/day6.jpg"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });

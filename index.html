@@ -238,16 +238,16 @@ body{background-color:var(--washi);background-image:url("data:image/svg+xml,%3Cs
 .it .lk a{display:inline-flex;align-items:center;gap:4px}
 .sec-t{display:flex;align-items:center;gap:6px}
 .btn-stamp .li{width:18px;height:18px}
-figure.scene{margin:0 0 12px;background:var(--ivory);border:1px solid var(--line);border-radius:8px;padding:18px 18px 14px;text-align:center}
-figure.scene img{display:block;width:100%;max-width:340px;height:auto;margin:0 auto;object-fit:contain}
-figure.scene figcaption{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);text-align:left;color:#2b3a4a}
+figure.scene{margin:0 0 12px;background:var(--ivory);border:1px solid var(--line);border-radius:8px;padding:10px 10px 12px;text-align:center}
+figure.scene img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:4px;margin:0 auto}
+figure.scene figcaption{margin:12px 6px 0;padding-top:10px;border-top:1px solid var(--line);text-align:left;color:#2b3a4a}
 figure.scene .k{display:block;font-size:11px;letter-spacing:.14em;color:#6b7a88}
 figure.scene .t{display:block;font-family:"Shippori Mincho",serif;font-weight:700;font-size:22px;letter-spacing:.06em;line-height:1.35;margin-top:2px}
 figure.scene .s{display:block;font-size:12px;color:#6b7a88;margin-top:2px}
-.hero-scene{padding:22px 20px 16px}
-.hero-scene img{max-width:360px}
+.hero-scene{padding:10px 10px 14px}
+.hero-scene img{aspect-ratio:1/1}
 .opening figure.scene{border:none;padding:4px 0 0;background:transparent}
-.opening figure.scene img{max-width:300px}
+.opening figure.scene img{aspect-ratio:4/3}
 .card figure.scene{margin-bottom:10px}
 .banner{padding:12px 14px;gap:12px}
 .banner .b-ic{width:40px;height:40px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;color:var(--slate);flex:0 0 auto}
@@ -325,13 +325,13 @@ const TRIP_ID = "hokuriku-2612";
 // type: move=移動 / sight=観光 / meal=食事 / stay=宿
 // [時刻, タイトル, type, メモ, 地図検索語, URL, 要確認フラグ]
 const DAYS = [
- {date:"2026-12-09", w:"水", city:"名古屋", stay:"ベッセルホテルカンパーナ名古屋", items:[
+ {date:"2026-12-09", w:"水", city:"常滑・名古屋", stay:"ベッセルホテルカンパーナ名古屋", items:[
   ["07:40","CI154 台北（桃園）→ 名古屋（中部）","move","11:10着／予約番号 EMEBJR","中部国際空港"],
-  ["12:00","名鉄μスカイ 中部空港 → 名鉄名古屋","move","",""],
-  ["13:00","昼食 名古屋めし","meal","名古屋駅周辺。ホテルに荷物を預ける","名古屋駅"],
-  ["14:00","名古屋 → 熱田","move","約10分",""],
-  ["14:30","熱田神宮（御朱印）","sight","授与所は夕方早めに閉まるので先に御朱印","熱田神宮"],
-  ["16:30","熱田 → 名古屋","move","",""],
+  ["12:00","名鉄 中部国際空港 → 常滑","move","名鉄常滑線。スーツケースの預け先（常滑駅のロッカー等）は要確認","常滑駅"],
+  ["12:15","昼食 常滑","meal","お店は未定","常滑駅"],
+  ["13:15","とこなめ招き猫通り・とこにゃん","sight","常滑駅から陶磁器会館まで約250m、招き猫39体。巨大招き猫「とこにゃん」","とこにゃん 常滑"],
+  ["13:45","やきもの散歩道（土管坂・登窯）","sight","Aコース 約1.6km・約60分。陶磁器会館が出発点（観光案内所あり）","とこなめ陶の森 陶磁器会館"],
+  ["15:30","名鉄 常滑 → 名鉄名古屋","move","特急で約30分",""],
   ["17:00","ホテル チェックイン","stay","ベッセルホテルカンパーナ名古屋","ベッセルホテルカンパーナ名古屋"],
   ["18:00","夕食 焼肉三國 本店（大須）","meal","和牛ホルモン焼。月曜定休・17:30〜24:00","和牛ホルモン焼 三國 本店 大須"]
  ]},
@@ -442,7 +442,7 @@ const LISTS = {
   "防寒（手袋・マフラー・ニット帽）","カイロ","滑りにくい靴","折りたたみ傘","モバイルバッテリー・充電器","常備薬","エコバッグ（お土産用）"
  ]},
  shuin:{title:"御朱印", items:[
-  "熱田神宮（12/9）","宇多須神社（12/10）","尾山神社（12/11）","石浦神社（12/11）","金澤神社・金箔（12/11）"
+  "宇多須神社（12/10）","尾山神社（12/11）","石浦神社（12/11）","金澤神社・金箔（12/11）"
  ]},
  gift:{title:"お土産", items:[]}
 };
@@ -529,16 +529,16 @@ const LI = {
 function li(k,cls){ return `<svg class="li ${cls||""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LI[k]||LI.pin}</svg>`; }
 // 各日のシーン挿絵（assets/scenes）
 const SCENES = [
- {src:"assets/scenes/day1-atsuta-shrine.png",   alt:"雪の熱田神宮と鳥居"},
- {src:"assets/scenes/day2-kanazawa-chaya.png",  alt:"金沢・茶屋街と海鮮丼"},
- {src:"assets/scenes/day3-kanazawa-shrine.png", alt:"金沢の神社と赤い鳥居"},
- {src:"assets/scenes/day4-wakura-onsen.png",    alt:"和倉温泉と赤い列車"},
- {src:"assets/scenes/day5-amarahashi-coast.png",alt:"雨晴海岸と立山連峰"},
- {src:"assets/scenes/day6-fugan-canal-park.png",alt:"富岩運河環水公園"}
+ {src:"assets/scenes/wc/day1.jpg",alt:"常滑の招き猫とマンホール"},
+ {src:"assets/scenes/wc/day2.jpg",alt:"金沢・ひがし茶屋街"},
+ {src:"assets/scenes/wc/day3.jpg",alt:"金沢の神社"},
+ {src:"assets/scenes/wc/day4.jpg",alt:"赤い観光列車 花嫁のれん"},
+ {src:"assets/scenes/wc/day5.jpg",alt:"雨晴海岸と立山連峰"},
+ {src:"assets/scenes/wc/day6.jpg",alt:"富岩運河環水公園"}
 ];
 function sceneHTML(i,opt={}){
   const sc = SCENES[i];
-  return `<figure class="scene ${opt.cls||""}"><img src="${sc.src}" alt="${sc.alt}" width="511" height="481" loading="${opt.eager?"eager":"lazy"}" decoding="async">
+  return `<figure class="scene ${opt.cls||""}"><img src="${sc.src}" alt="${sc.alt}" width="484" height="510" loading="${opt.eager?"eager":"lazy"}" decoding="async">
     ${opt.kicker||opt.title?`<figcaption>${opt.kicker?`<span class="k">${opt.kicker}</span>`:""}${opt.title?`<span class="t">${opt.title}</span>`:""}${opt.sub?`<span class="s">${opt.sub}</span>`:""}</figcaption>`:""}</figure>`;
 }
 
@@ -555,7 +555,7 @@ function banner(k,t,sub){ return `<div class="banner"><span class="b-ic">${li({b
 
 /* ============ 儀式感の部品 ============ */
 const TK = [
- {from:"台北",to:"名古屋",via:"桃園 → 中部国際空港",by:"CI154",ill:"torii"},
+ {from:"台北",to:"名古屋",via:"桃園 → 中部国際空港 → 常滑",by:"CI154",ill:"torii"},
  {from:"名古屋",to:"金沢",via:"名鉄バスセンター → 金沢駅西口",by:"高速バス",ill:"machiya"},
  {from:"金沢",to:"金沢",via:"市内めぐり・御朱印めぐり",by:"徒歩・バス",ill:"yukitsuri"},
  {from:"金沢",to:"和倉温泉",via:"七尾線 経由",by:"花嫁のれん",ill:"onsen"},
@@ -619,13 +619,13 @@ function recordHTML(){
     if(it[2]!=="meal"||/^朝食/.test(it[1])) return;
     if(d.date<now.date || (d.date===now.date && toMin(it[0])<=now.min)) meals++;
   }));
-  const shN = Object.keys(PASS.sh).length, chN = Object.keys(PASS.ch).length;
+  const shN = nShuin(), chN = Object.keys(PASS.ch).length;
   const s = settle(); const food = EXP.filter(e=>!e.pre&&isPaid(e)&&e.cat==="food"&&e.cur!=="TWD").reduce((a,e)=>a+e.amount,0);
   const days = pos<0?0:pos>=6?6:pos+1;
   return `<div class="card"><h3>旅の記録${pos>=0&&pos<6?"（途中経過）":""}</h3><div class="rec">
     <div><b>${days}<small style="font-size:12px">/6</small></b>日目</div>
     <div><b>${meals}</b>軒 食べた</div>
-    <div><b>${shN}<small style="font-size:12px">/5</small></b>御朱印</div>
+    <div><b>${shN}<small style="font-size:12px">/${SHUIN.length}</small></b>御朱印</div>
     <div class="wide"><b>${yen(s.tripJPY)}</b>旅行中に使ったお金（うち食事 ${yen(food)}）</div>
     <div><b>${chN}<small style="font-size:12px">/6</small></b>旅の章</div><div><b>${Object.keys(DIARY).length}</b>日記</div><div><b>${stepsTxt(DAYS.reduce((a,d)=>a+Math.max(+((DIARY[d.date]||{}).p0?.steps||0),+((DIARY[d.date]||{}).p1?.steps||0)),0)).replace("歩","")}</b>歩いた歩数</div>
   </div></div>`;
@@ -679,7 +679,7 @@ function renderToday(){
     const ups = DEADLINES.filter(x=>x[0]>=now.date).slice(0,4)
       .map(x=>`<div class="row"><div class="tx"><b>${md(x[0])}</b>　${esc(x[1])}</div></div>`).join("");
     const ck = checks("todo"); const todo = LISTS.todo.items.map((t,i)=>({t,i})).filter(o=>!ck["b"+o.i]);
-    html += sceneHTML(4,{cls:"hero-scene",eager:1,kicker:"2026.12.09 – 12.14　名古屋・金沢・和倉・氷見・富山",title:"今年の冬は、北陸へ",sub:"食べて、湯に浸かって、また食べる"});
+    html += sceneHTML(4,{cls:"hero-scene",eager:1,kicker:"2026.12.09 – 12.14　常滑・金沢・和倉・氷見・富山",title:"今年の冬は、北陸へ",sub:"食べて、湯に浸かって、また食べる"});
     html += boardingPass(n);
     html += routeSVG(pos);
     html += `<div class="card"><h3>近い期限</h3>${ups||'<div class="muted">なし</div>'}</div>`;
@@ -1036,15 +1036,17 @@ function refreshTool(){ refreshView(); }
 
 /* ============ パスポート・日記（同期） ============ */
 const CHAP = [
- {city:"名古屋",col:"#b8433a",ic:"torii",sub:"熱田"},
+ {city:"常滑",col:"#b8433a",ic:"gift",sub:"招き猫"},
  {city:"金沢",col:"#c09a4e",ic:"machiya",sub:"金箔"},
  {city:"金沢",col:"#b8433a",ic:"torii",sub:"鳥居"},
  {city:"和倉",col:"#6a5a9a",ic:"onsen",sub:"湯"},
  {city:"氷見",col:"#2f5c7a",ic:"fish",sub:"寒鰤"},
  {city:"富山",col:"#4f6b82",ic:"coast",sub:"立山"}
 ];
-const SHUIN = [["熱田神宮","12/9"],["宇多須神社","12/10"],["尾山神社","12/11"],["石浦神社","12/11"],["金澤神社","12/11"]];
-const GREET = ["ようこそ、名古屋へ。\n旅のはじまりです。","おはよう。\n今日はバスで、冬の金沢へ。","おはよう、\n今日は金沢を歩こう。","おはよう。\n花嫁のれんに乗って、温泉へ。","おはよう。\n海と立山に会いにいこう。","最後の朝。\n富山の空に、またね。"];
+const SHUIN = [["宇多須神社","12/10",1],["尾山神社","12/11",2],["石浦神社","12/11",3],["金澤神社","12/11",4]]; // 3つ目は保存キー（熱田=0 は外した）
+const shKey = k => SHUIN.find(x=>x[2]==k);
+const nShuin = () => SHUIN.filter(x=>PASS.sh[x[2]]).length;
+const GREET = ["ようこそ、常滑へ。\n招き猫がお出迎え。","おはよう。\n今日はバスで、冬の金沢へ。","おはよう、\n今日は金沢を歩こう。","おはよう。\n花嫁のれんに乗って、温泉へ。","おはよう。\n海と立山に会いにいこう。","最後の朝。\n富山の空に、またね。"];
 const NIGHT = ["旅の1日目、おつかれさま。","冬の金沢、どうだった？","たくさん歩いたね。おつかれさま。","温泉でゆっくり休んでね。","海と山の一日、おつかれさま。","6日間、ありがとう。"];
 const DQ = [["fav","今日いちばん好きだった場所"],["food","今日いちばんおいしかった一皿"],["fun","今日いちばん面白かったこと"],["msg","相手へのひとこと"]];
 let PASS = {ch:{}, sh:{}}, DIARY = {};
@@ -1074,21 +1076,21 @@ function sealHTML(kind,i){
   const v = PASS[kind][i]; if(!v) return "";
   const dt = new Date(v), dd = (dt.getMonth()+1)+"."+dt.getDate();
   if(kind==="ch"){ const c=CHAP[i]; return `<div class="seal" style="border-color:${c.col};color:${c.col};background:${c.col}14">${li(c.ic)}${c.city}<small>${c.sub}・${dd}</small></div>`; }
-  const k=SHUIN[i][0]; return `<div class="seal">${k.replace("神社","").replace("神宮","")}<small>${i==4?"金箔":"奉拝"}</small><small>${dd}</small></div>`;
+  const k=(shKey(i)||["御朱印"])[0]; return `<div class="seal">${k.replace("神社","").replace("神宮","")}<small>${i==4?"金箔":"奉拝"}</small><small>${dd}</small></div>`;
 }
 function passportHTML(){
-  const nCh = Object.keys(PASS.ch).length, nSh = Object.keys(PASS.sh).length, nm = META.names;
+  const nCh = Object.keys(PASS.ch).length, nSh = nShuin(), nm = META.names;
   const chap = CHAP.map((c,i)=>`<button class="stp ${freshKey==="ch"+i?"fresh":""}" data-st="ch:${i}"><div class="slot">${PASS.ch[i]?sealHTML("ch",i):`<span style="font-size:11px;line-height:1.4">CHAPTER<br><b style="font-size:16px">${i+1}</b></span>`}</div>DAY${i+1} ${c.city}<br>${md(DAYS[i].date)}</button>`).join("");
-  const shu = SHUIN.map(([k,d],i)=>`<button class="stp ${i===4?"gold":""} ${freshKey==="sh"+i?"fresh":""}" data-st="sh:${i}"><div class="slot">${PASS.sh[i]?sealHTML("sh",i):k.slice(0,2)}</div>${k}<br>${d}</button>`).join("");
+  const shu = SHUIN.map(([k,d,i])=>`<button class="stp ${i===4?"gold":""} ${freshKey==="sh"+i?"fresh":""}" data-st="sh:${i}"><div class="slot">${PASS.sh[i]?sealHTML("sh",i):k.slice(0,2)}</div>${k}<br>${d}</button>`).join("");
   return `<div class="pp"><div class="t1">HOKURIKU TRAVEL PASSPORT</div><div class="t2">旅のパスポート</div><div class="t3">${esc(nm[0])} ＆ ${esc(nm[1])}　2026.12.09 – 12.14</div>
      <div class="emb">北陸<br>2026</div><div class="bar"><i style="width:${nCh/6*100}%"></i></div>
      <div class="t3" style="margin-top:6px">${nCh===6?"全6章 そろいました":"あと "+(6-nCh)+" 章で記念ページがひらきます"}</div></div>
    <div class="card"><h3 style="display:flex;justify-content:space-between"><span>旅の章（到着スタンプ）</span><span class="pill ${nCh===6?"gold":""}">${nCh} / 6</span></h3>
      <div class="muted">その日の最初の場所に着いたらタップ</div><div class="stamps chap">${chap}</div>
      ${nCh===6?`<button class="btn red btn-stamp" onclick="go('memo')">${li("book")}記念ページをひらく</button>`:""}</div>
-   <div class="card"><h3 style="display:flex;justify-content:space-between"><span>御朱印</span><span class="pill ${nSh===5?"gold":""}">${nSh} / 5</span></h3>
+   <div class="card"><h3 style="display:flex;justify-content:space-between"><span>御朱印</span><span class="pill ${nSh===SHUIN.length?"gold":""}">${nSh} / ${SHUIN.length}</span></h3>
      <div class="muted">いただいたらタップして押印</div><div class="stamps">${shu}</div>
-     ${nSh===5?'<div style="text-align:center;margin-top:12px" class="mincho">名古屋・金沢の御朱印 コンプリート</div>':""}</div>`;
+     ${nSh===SHUIN.length?'<div style="text-align:center;margin-top:12px" class="mincho">金沢の御朱印 コンプリート</div>':""}</div>`;
 }
 function bindStamps(root){
   root.querySelectorAll("[data-st]").forEach(b=>b.onclick=async()=>{
