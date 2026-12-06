@@ -1,5 +1,5 @@
 // オフライン用キャッシュ。内容を更新したら VERSION を変える
-const VERSION = "v9";
+const VERSION = "v10";
 const CORE = ["./", "index.html", "manifest.json", "icon.svg", "icon-180.png", "icon-192.png", "icon-512.png",
   "assets/scenes/day1-atsuta-shrine.png", "assets/scenes/day2-kanazawa-chaya.png", "assets/scenes/day3-kanazawa-shrine.png",
   "assets/scenes/day4-wakura-onsen.png", "assets/scenes/day5-amarahashi-coast.png", "assets/scenes/day6-fugan-canal-park.png"];

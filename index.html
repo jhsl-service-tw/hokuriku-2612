@@ -823,7 +823,9 @@ function setSync(st,msg){ SYNC={st,msg}; synced = st==="ok"||st==="pending"; con
   el.textContent={ok:"同期済み",pending:"送信中…",offline:"オフライン",connect:"接続中…",err:"同期エラー",local:"この端末のみ"}[st]||st; }
 function syncInfo(){ toast(SYNC.msg); }
 // 書き込みは待たずに画面を更新し、失敗したときだけ知らせる（オフラインでも固まらない）
-function W(pr){ if(pr&&pr.catch) pr.catch(e=>{ console.warn(e); setSync("err",FSMSG(e)); toast("同期エラー："+FSMSG(e)); }); }
+function W(pr){ if(pr&&pr.catch) pr.catch(e=>{ console.warn(e);
+  let m=FSMSG(e); if(String(e&&e.code).includes("permission-denied")) m += (firebase.auth().currentUser?"（ログイン済み → ルールを確認）":"（未ログイン → 匿名ログインを確認）");
+  setSync("err",m); toast("同期エラー："+m); }); }
 function deepMerge(t,o){ Object.keys(o).forEach(k=>{ const v=o[k]; if(v&&typeof v==="object"&&!Array.isArray(v)){ t[k]=deepMerge(t[k]&&typeof t[k]==="object"?t[k]:{},v);} else t[k]=v; }); return t; }
 function shSet(obj){ deepMerge(SH,obj); if(db) W(tripRef().set(obj,{merge:true})); else LS.set("shared",SH); refreshView(true); }
 function shDel(path){ const ks=path.split("."); let o=SH; ks.slice(0,-1).forEach(k=>o=o[k]||{}); delete o[ks[ks.length-1]];
@@ -855,7 +857,7 @@ function initStore(){
   }catch(e){ console.warn(e); db=null; setSync("err",FSMSG(e)); loadLocal(); }
 }
 function signIn(){
-  firebase.auth().signInAnonymously().catch(e=>{ setSync(navigator.onLine?"err":"offline",FSMSG(e)); setTimeout(signIn, 8000); });
+  firebase.auth().signInAnonymously().catch(e=>{ setSync(navigator.onLine?"err":"offline","ログイン失敗："+FSMSG(e)+"（"+(e.code||"")+"）"); setTimeout(signIn, 8000); });
 }
 function startListeners(){
   listening=true;
