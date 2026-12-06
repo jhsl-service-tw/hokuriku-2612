@@ -266,10 +266,21 @@ figure.scene .s{display:block;font-size:12px;color:#6b7a88;margin-top:2px}
 .rec div{border-radius:6px}
 .chap .seal svg{width:22px;height:22px}
 #snow i{opacity:.55}
+
+header{position:sticky}
+.syncpill{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));border:1px solid var(--line);background:var(--paper);color:var(--sub);
+  border-radius:999px;font-size:11px;padding:3px 10px;display:flex;align-items:center;gap:5px}
+.syncpill::before{content:"";width:7px;height:7px;border-radius:50%;background:#9aa7b3}
+.syncpill.ok::before{background:#4f7a5a}.syncpill.pending::before{background:#c09a4e}.syncpill.err{color:var(--red);border-color:var(--red)}.syncpill.err::before{background:var(--red)}
+.exp{cursor:pointer}.exp.unpaid .am{color:var(--sub)}
+.tag{display:inline-block;font-size:10px;border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:4px;color:var(--sub)}
+.tag.red{color:var(--red);border-color:var(--red)}
+.editbar{background:var(--sky);border-radius:6px;padding:6px 10px;font-size:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
 </style>
 </head>
 <body>
 <header>
+  <button id="syncpill" class="syncpill" onclick="syncInfo()">…</button>
   <div class="sub">2026.12 食べて、湯に浸かって、また食べる</div>
   <h1 class="mincho">今年の冬は、北陸へ</h1>
 </header>
@@ -326,8 +337,8 @@ const DAYS = [
  ]},
  {date:"2026-12-10", w:"木", city:"金沢", stay:"Soki Kanazawa", items:[
   ["07:00","朝食","meal","",""],
-  ["08:00","名鉄バスセンター 3F 6番のりば","move","","名鉄バスセンター"],
-  ["08:30","高速バス 名古屋 → 金沢","move","12:28 金沢駅西口着","","https://www.highwaybus.com/gp/reservation/rsvPlanList?lineId=650",1],
+  ["08:10","名鉄バスセンター 3F 6番のりば","move","","名鉄バスセンター"],
+  ["08:40","高速バス 名古屋 → 金沢","move","金沢駅西口着（到着時刻は乗車券で確認）","","https://www.highwaybus.com/gp/reservation/rsvPlanList?lineId=650",1],
   ["12:30","Soki Kanazawa 荷物預け／チェックイン","stay","アーリーチェックインの可否は要確認","Soki Kanazawa"],
   ["13:00","昼食 近江町市場","meal","海鮮丼など","近江町市場"],
   ["14:30","ひがし茶屋街・宇多須神社（御朱印）","sight","宇多須神社は金沢五社のひとつ","ひがし茶屋街"],
@@ -384,19 +395,6 @@ const DAYS = [
 ];
 
 const BOOK = {
- // 旅費（2612北陸6日.xlsx「フライト&ホテル」＋2026/12/5 確認分）。cur: TWD / JPY、st: 済=支払済 / 未=未払い
- costs:[
-  {g:"フライト",t:"中華航空 CI154 / CI171（往復）",cur:"TWD",v:27760,st:"済"},
-  {g:"宿泊",t:"ベッセルホテルカンパーナ名古屋（12/9）",cur:"TWD",v:2932,st:"済"},
-  {g:"宿泊",t:"Soki Kanazawa（12/10〜2泊）",cur:"TWD",v:5212,st:"済"},
-  {g:"宿泊",t:"ゆけむりの宿 美湾荘（12/12・朝食付）",cur:"TWD",v:5600,st:"済"},
-  {g:"宿泊",t:"ホテルヴィスキオ富山（12/13）",cur:"TWD",v:1865,st:"済"},
-  {g:"交通",t:"高速バス 名古屋→金沢（4,400円×2）",cur:"JPY",v:8800,st:"済"},
-  {g:"交通",t:"花嫁のれん1号（2,900円×2）",cur:"JPY",v:5800,st:"済"},
-  {g:"交通",t:"花嫁のれん 和軽食セット（3,800円×2）",cur:"JPY",v:7600,st:"済"},
-  {g:"交通",t:"日産レンタカー 和倉→富山（見積）",cur:"JPY",v:19437,st:"未"},
-  {g:"交通",t:"富山駅→富山空港 バス（470円×2）",cur:"JPY",v:940,st:"未"}
- ],
  flights:[
   {t:"CI154 台北 → 名古屋",d:"12/9（水）07:40 → 11:10",kv:[["予約番号","EMEBJR"],["航空券番号","2972426683667"],["区間","TPE → NGO"],["料金","TWD 27,760（往復）"]]},
   {t:"CI171 富山 → 台北",d:"12/14（月）12:15 → 14:55",kv:[["予約番号","EMEBJR"],["航空券番号","2972426683667"],["区間","TOY → TPE"]]}
@@ -408,7 +406,7 @@ const BOOK = {
   {id:"h4",t:"ホテルヴィスキオ富山",d:"12/13（日）1泊",kv:[["予約","Klook"],["予約番号","QCV281578"],["料金","TWD 1,865"],["キャンセル","12/10 16:00まで（手数料TWD1,119）"]],q:"ホテルヴィスキオ富山"}
  ],
  trans:[
-  {id:"t1",t:"高速バス 名古屋 → 金沢",d:"12/10（木）08:30 名鉄BC 3F 6番 → 12:28 金沢駅西口",kv:[["料金","4,400円×2＝8,800円（支払済）"]],u:"https://www.highwaybus.com/gp/reservation/rsvPlanList?lineId=650"},
+  {id:"t1",t:"高速バス 名古屋 → 金沢",d:"12/10（木）08:40 名鉄BC 3F 6番 → 金沢駅西口",kv:[["料金","4,400円×2＝8,800円（支払済）"]],u:"https://www.highwaybus.com/gp/reservation/rsvPlanList?lineId=650"},
   {id:"t2",t:"花嫁のれん1号",d:"12/12（土）11:00 金沢 → 12:31 和倉温泉",kv:[["料金","2,900円×2＝5,800円（支払済）"],["食事","和軽食セット 3,800円×2＝7,600円（支払済）"]],u:"https://www.jr-odekake.net/railroad/kankoutrain/hanayomenoren/reservation/"},
   {id:"t3",t:"日産レンタカー（乗り捨て）",d:"12/13（日）10:00 和倉駅前 → 17:00 富山駅前",kv:[["車種","P0クラス デイズ（軽）"],["見積","基本6,237＋乗捨11,000＋補償2,200＝19,437円"],["注意","スタッドレス標準／台湾免許＋JAF日本語翻訳文／軽は荷室小"]]},
   {id:"t4",t:"富山駅 → 富山空港 バス",d:"12/14（月）10:20 → 10:44",kv:[["料金","470円×2＝940円（未払い・当日払い）"],["予約","不要"]]}
@@ -425,7 +423,7 @@ const BOOK = {
 
 const LISTS = {
  todo:{title:"出発前にやること", items:[
-  "高速バス（12/10 08:30）の予約を確認",
+  "高速バス（12/10 08:40）の予約を確認",
   "花嫁のれん 食事セットを予約（12/8まで）",
   "美湾荘に送迎を予約（12/12 12:45頃・和倉温泉駅）",
   "美湾荘に到着時の荷物預かりを確認",
@@ -622,13 +620,13 @@ function recordHTML(){
     if(d.date<now.date || (d.date===now.date && toMin(it[0])<=now.min)) meals++;
   }));
   const shN = Object.keys(PASS.sh).length, chN = Object.keys(PASS.ch).length;
-  const s = settle(); const food = EXP.filter(e=>e.cat==="food").reduce((a,e)=>a+e.amount,0);
+  const s = settle(); const food = EXP.filter(e=>!e.pre&&isPaid(e)&&e.cat==="food"&&e.cur!=="TWD").reduce((a,e)=>a+e.amount,0);
   const days = pos<0?0:pos>=6?6:pos+1;
   return `<div class="card"><h3>旅の記録${pos>=0&&pos<6?"（途中経過）":""}</h3><div class="rec">
     <div><b>${days}<small style="font-size:12px">/6</small></b>日目</div>
     <div><b>${meals}</b>軒 食べた</div>
     <div><b>${shN}<small style="font-size:12px">/5</small></b>御朱印</div>
-    <div class="wide"><b>${yen(s.total)}</b>使ったお金（うち食事 ${yen(food)}）</div>
+    <div class="wide"><b>${yen(s.tripJPY)}</b>旅行中に使ったお金（うち食事 ${yen(food)}）</div>
     <div><b>${chN}<small style="font-size:12px">/6</small></b>旅の章</div><div><b>${Object.keys(DIARY).length}</b>日記</div><div><b>${stepsTxt(DAYS.reduce((a,d)=>a+Math.max(+((DIARY[d.date]||{}).p0?.steps||0),+((DIARY[d.date]||{}).p1?.steps||0)),0)).replace("歩","")}</b>歩いた歩数</div>
   </div></div>`;
 }
@@ -680,7 +678,7 @@ function renderToday(){
     const n = daysBetween(now.date,DAYS[0].date);
     const ups = DEADLINES.filter(x=>x[0]>=now.date).slice(0,4)
       .map(x=>`<div class="row"><div class="tx"><b>${md(x[0])}</b>　${esc(x[1])}</div></div>`).join("");
-    const ck = checks("todo"); const todo = LISTS.todo.items.map((t,i)=>({t,i})).filter(o=>!(ck["b"+o.i]||ck[o.i]));
+    const ck = checks("todo"); const todo = LISTS.todo.items.map((t,i)=>({t,i})).filter(o=>!ck["b"+o.i]);
     html += sceneHTML(4,{cls:"hero-scene",eager:1,kicker:"2026.12.09 – 12.14　名古屋・金沢・和倉・氷見・富山",title:"今年の冬は、北陸へ",sub:"食べて、湯に浸かって、また食べる"});
     html += boardingPass(n);
     html += routeSVG(pos);
@@ -759,7 +757,7 @@ async function loadWeather(){
 }
 
 /* ============ 予約 ============ */
-function bookDone(){ return Object.assign({t1:1,t2:1}, LS.get("bookdone",{})); }
+function bookDone(){ return Object.assign({t1:1,t2:1}, SH.book||{}); }
 function renderBook(){
   const done = bookDone();
   const st = id => `<button class="status ${done[id]?"on":"off"}" data-b="${id}" style="border:none">${done[id]?"予約済":"未予約"}</button>`;
@@ -774,14 +772,14 @@ function renderBook(){
     ${x.u?`<div style="margin-top:8px"><a href="${esc(x.u)}" target="_blank">${li("link")}予約ページ</a></div>`:""}</div>`).join("");
   h += `<div class="sec-t">${li("meal")}食事の予約</div><div class="card">`;
   h += BOOK.food.map(x=>`<div class="row"><div class="tx"><b>${esc(x.t)}</b><br><span class="muted">${esc(x.d)}</span>　<a href="${mapUrl(x.q)}" target="_blank" style="font-size:12px" aria-label="地図">${li("pin")}</a></div>${st(x.id)}</div>`).join("");
-  h += `</div><div class="muted">交通・食事の「予約済／未予約」はこの端末に保存されます。</div>`;
+  h += `</div><div class="muted">交通・食事の「予約済／未予約」はふたりで共有されます。</div>`;
   $("#v-book").innerHTML = h;
-  $("#v-book").querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{const d=bookDone();d[b.dataset.b]=d[b.dataset.b]?0:1;LS.set("bookdone",d);renderBook();});
+  $("#v-book").querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{const id=b.dataset.b; shSet({book:{[id]:bookDone()[id]?0:1}});});
 }
 
 /* ============ リスト ============ */
-const checks = k => LS.get("chk:"+k,{});
-const extras = k => LS.get("ext:"+k,[]);
+const checks = k => (SH.chk||{})[k]||{};
+const extras = k => Object.entries((SH.ext||{})[k]||{}).map(([id,t])=>({id,t})).sort((a,b)=>a.id<b.id?-1:1);
 let listTab = "todo";
 function renderList(){
   const keys = Object.keys(LISTS);
@@ -795,127 +793,240 @@ function renderList(){
   const L = LISTS[listTab], ch = checks(listTab), ex = extras(listTab);
   const all = [...L.items.map((t,i)=>({t,id:"b"+i,base:1})), ...ex.map(o=>({t:o.t,id:o.id,base:0}))];
   // 既存の数値キー（旧形式）にも対応
-  const isOn = o => ch[o.id] || (o.base && ch[o.id.slice(1)]);
+  const isOn = o => !!ch[o.id];
   const doneN = all.filter(isOn).length;
   const rows = all.map(o=>`<label class="row ${isOn(o)?"done":""}"><input type="checkbox" data-id="${o.id}" ${isOn(o)?"checked":""}><div class="tx">${esc(o.t)}</div>${o.base?"":`<button class="del" data-del="${o.id}" aria-label="削除">×</button>`}</label>`).join("");
   $("#v-list").innerHTML = banner("list","旅のリスト","やること・持ち物・パスポート・お土産") + seg + `<div class="card"><h3 style="display:flex;justify-content:space-between"><span>${L.title}</span><span class="pill ${doneN===all.length&&all.length?"ok":""}">${doneN} / ${all.length}</span></h3>
     ${rows||'<div class="muted">まだ何もありません</div>'}
     <div class="add"><input type="text" id="addtx" placeholder="追加する"><button class="btn" id="addbtn">追加</button></div></div>`;
   $("#v-list").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{listTab=b.dataset.k;renderList();});
-  $("#v-list").querySelectorAll("input[type=checkbox]").forEach(c=>c.onchange=()=>{const x=checks(listTab);x[c.dataset.id]=c.checked?1:0;delete x[c.dataset.id.slice(1)];LS.set("chk:"+listTab,x);renderList();});
-  $("#v-list").querySelectorAll("[data-del]").forEach(b=>b.onclick=e=>{e.preventDefault();LS.set("ext:"+listTab,extras(listTab).filter(o=>o.id!==b.dataset.del));renderList();});
-  const add=()=>{const v=$("#addtx").value.trim(); if(!v) return; const ex=extras(listTab); ex.push({id:"x"+Date.now(),t:v}); LS.set("ext:"+listTab,ex); renderList();};
+  $("#v-list").querySelectorAll("input[type=checkbox]").forEach(c=>c.onchange=()=>{shSet({chk:{[listTab]:{[c.dataset.id]:c.checked?1:0}}});});
+  $("#v-list").querySelectorAll("[data-del]").forEach(b=>b.onclick=e=>{e.preventDefault();shDel("ext."+listTab+"."+b.dataset.del);});
+  const add=()=>{const v=$("#addtx").value.trim(); if(!v) return; $("#addtx").value=""; shSet({ext:{[listTab]:{["x"+Date.now()]:v}}});};
   $("#addbtn").onclick=add; $("#addtx").onkeydown=e=>{if(e.key==="Enter")add();};
 }
 
-/* ============ 家計簿（Firebase 同期 or ローカル） ============ */
+/* ============ 同期（Firebase）— 家計簿・リスト・予約状況・パスポート・日記 ============ */
 let EXP = [], META = {names:["しゅん","パートナー"]}, db = null, synced = false;
+let SH = {chk:{}, ext:{}, book:{}, rate:null};          // ふたりで共有する小さな状態
+let SYNC = {st:"connect", msg:"接続中…"};               // ok / pending / offline / connect / err / local
+const RATE = () => +(SH.rate || 0.2015);
+const tripRef = () => db.collection("trips").doc(TRIP_ID);
+const FSMSG = e => { const c=(e&&e.code)||"";
+  if(c.includes("operation-not-allowed")) return "Firebase の匿名ログインが無効です";
+  if(c.includes("permission-denied")) return "Firestore のルールで拒否されました";
+  if(c.includes("network")||c.includes("unavailable")) return "通信できません（あとで自動で再送）";
+  if(c.includes("unauthenticated")) return "ログインできていません";
+  return (e&&e.message)||"不明なエラー"; };
+function setSync(st,msg){ SYNC={st,msg}; synced = st==="ok"||st==="pending"; const el=$("#syncpill"); if(!el) return;
+  el.className="syncpill "+({ok:"ok",pending:"pending",err:"err"}[st]||"");
+  el.textContent={ok:"同期済み",pending:"送信中…",offline:"オフライン",connect:"接続中…",err:"同期エラー",local:"この端末のみ"}[st]||st; }
+function syncInfo(){ toast(SYNC.msg); }
+// 書き込みは待たずに画面を更新し、失敗したときだけ知らせる（オフラインでも固まらない）
+function W(pr){ if(pr&&pr.catch) pr.catch(e=>{ console.warn(e); setSync("err",FSMSG(e)); toast("同期エラー："+FSMSG(e)); }); }
+function deepMerge(t,o){ Object.keys(o).forEach(k=>{ const v=o[k]; if(v&&typeof v==="object"&&!Array.isArray(v)){ t[k]=deepMerge(t[k]&&typeof t[k]==="object"?t[k]:{},v);} else t[k]=v; }); return t; }
+function shSet(obj){ deepMerge(SH,obj); if(db) W(tripRef().set(obj,{merge:true})); else LS.set("shared",SH); refreshView(true); }
+function shDel(path){ const ks=path.split("."); let o=SH; ks.slice(0,-1).forEach(k=>o=o[k]||{}); delete o[ks[ks.length-1]];
+  if(db) W(tripRef().update({[path]:firebase.firestore.FieldValue.delete()})); else LS.set("shared",SH); refreshView(true); }
+
+// 事前に支払った旅費（2612北陸6日.xlsx＋12/5確認）。初回だけ家計簿に登録し、支払った人は各行で変更
+const PRE = [
+ {id:"pre-flight",date:"2026-12-09",title:"中華航空 CI154/CI171 往復",amount:27760,cur:"TWD",cat:"move",paid:true},
+ {id:"pre-h1",date:"2026-12-09",title:"ベッセルホテルカンパーナ名古屋",amount:2932,cur:"TWD",cat:"stay",paid:true},
+ {id:"pre-h2",date:"2026-12-10",title:"Soki Kanazawa（2泊）",amount:5212,cur:"TWD",cat:"stay",paid:true},
+ {id:"pre-h3",date:"2026-12-12",title:"ゆけむりの宿 美湾荘（朝食付）",amount:5600,cur:"TWD",cat:"stay",paid:true},
+ {id:"pre-h4",date:"2026-12-13",title:"ホテルヴィスキオ富山",amount:1865,cur:"TWD",cat:"stay",paid:true},
+ {id:"pre-bus",date:"2026-12-10",title:"高速バス 名古屋→金沢（4,400円×2）",amount:8800,cur:"JPY",cat:"move",paid:true},
+ {id:"pre-hanayome",date:"2026-12-12",title:"花嫁のれん1号（2,900円×2）",amount:5800,cur:"JPY",cat:"move",paid:true},
+ {id:"pre-hanayome-meal",date:"2026-12-12",title:"花嫁のれん 和軽食セット（3,800円×2）",amount:7600,cur:"JPY",cat:"food",paid:true},
+ {id:"pre-car",date:"2026-12-13",title:"日産レンタカー 和倉→富山（見積）",amount:19437,cur:"JPY",cat:"move",paid:false},
+ {id:"pre-apbus",date:"2026-12-14",title:"富山駅→富山空港 バス（470円×2）",amount:940,cur:"JPY",cat:"move",paid:false}
+].map((x,i)=>({...x,pre:true,payer:0,split:1,ts:1000+i}));
+
+let listening=false;
 function initStore(){
-  if(FIREBASE_CONFIG && window.firebase){
-    try{
-      firebase.initializeApp(FIREBASE_CONFIG);
-      db = firebase.firestore();
-      db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
-      firebase.auth().signInAnonymously().then(()=>{
-        const trip = db.collection("trips").doc(TRIP_ID);
-        let first=true;
-        trip.onSnapshot(s=>{ const x=s.exists?s.data():{}; if(x.names) META.names=x.names;
-          PASS={ch:x.pass_ch||{}, sh:x.pass_sh||{}}; synced=true; if(first){first=false; migrateShuin();} refreshTool(); });
-        trip.collection("diary").onSnapshot(s=>{ DIARY={}; s.docs.forEach(d=>DIARY[d.id]=d.data()); refreshTool(); });
-        trip.collection("expenses").orderBy("ts","desc").onSnapshot(s=>{
-          EXP = s.docs.map(d=>({id:d.id,...d.data()})); synced=true; refreshTool();
-        }, e=>{ console.warn(e); synced=false; refreshTool(); });
-      }).catch(e=>{ console.warn(e); db=null; loadLocal(); });
-      return;
-    }catch(e){ console.warn(e); db=null; }
+  if(!(FIREBASE_CONFIG && window.firebase)){ setSync("local","Firebase 未設定：この端末だけに保存"); loadLocal(); return; }
+  try{
+    firebase.initializeApp(FIREBASE_CONFIG);
+    db = firebase.firestore();
+    db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+    setSync("connect","接続中…");
+    firebase.auth().onAuthStateChanged(u=>{ if(u){ if(!listening) startListeners(); } else signIn(); });
+  }catch(e){ console.warn(e); db=null; setSync("err",FSMSG(e)); loadLocal(); }
+}
+function signIn(){
+  firebase.auth().signInAnonymously().catch(e=>{ setSync(navigator.onLine?"err":"offline",FSMSG(e)); setTimeout(signIn, 8000); });
+}
+function startListeners(){
+  listening=true;
+  const trip=tripRef(); let first=true, pend={t:0,e:0};
+  const meta = (k,s)=>{ pend[k]=s.metadata.hasPendingWrites?1:0;
+    if(pend.t||pend.e) setSync("pending","送信中…（電波が戻ると自動で送信）");
+    else if(s.metadata.fromCache && !navigator.onLine) setSync("offline","オフライン：保存は端末に残り、あとで自動送信");
+    else setSync("ok","同期済み：ふたりのスマホに反映されています"); };
+  const retry = (fn)=>e=>{ console.warn(e); setSync("err",FSMSG(e)); setTimeout(fn,10000); };
+  const subTrip = ()=>trip.onSnapshot({includeMetadataChanges:true}, s=>{
+    const x=s.exists?s.data():{};
+    if(x.names) META.names=x.names;
+    PASS={ch:x.pass_ch||{}, sh:x.pass_sh||{}};
+    SH={chk:x.chk||{}, ext:x.ext||{}, book:x.book||{}, rate:x.rate||null};
+    meta("t",s);
+    if(first && !s.metadata.fromCache){ first=false; migrateShuin(); migrateLocal(x); seedPre(); }
+    refreshView();
+  }, retry(subTrip));
+  const subDiary = ()=>trip.collection("diary").onSnapshot(s=>{ DIARY={}; s.docs.forEach(d=>DIARY[d.id]=d.data()); refreshView(); }, retry(subDiary));
+  const subExp = ()=>trip.collection("expenses").orderBy("ts","desc").onSnapshot({includeMetadataChanges:true}, s=>{
+    EXP = s.docs.map(d=>({id:d.id,...d.data()})); meta("e",s); refreshView();
+  }, retry(subExp));
+  subTrip(); subDiary(); subExp();
+}
+// 以前この端末だけに保存されていたデータを共有データベースへ移す（1回だけ）
+function migrateLocal(x){
+  if(LS.get("migrated2",0)) return;
+  const up={};
+  ["todo","bag","gift"].forEach(k=>{ const c=LS.get("chk:"+k,{}); const m={};
+    Object.keys(c).forEach(i=>{ if(c[i]) m[/^[bx]/.test(i)?i:"b"+i]=1; }); if(Object.keys(m).length) deepMerge(up,{chk:{[k]:m}});
+    const e=LS.get("ext:"+k,[]); if(e.length) deepMerge(up,{ext:{[k]:Object.fromEntries(e.map(o=>[o.id,o.t]))}}); });
+  const bk=LS.get("bookdone",null); if(bk) deepMerge(up,{book:bk});
+  const r=LS.get("rate",null); if(r && !x.rate) up.rate=r;
+  if(Object.keys(up).length) W(tripRef().set(up,{merge:true}));
+  const ex=LS.get("exp",[]); ex.forEach(e=>{ const {id,...d}=e; W(tripRef().collection("expenses").doc(id).set(d,{merge:true})); });
+  LS.set("migrated2",1);
+}
+function seedPre(){
+  if(db){
+    W(db.runTransaction(async tx=>{
+      const s=await tx.get(tripRef()); if(s.exists && s.data().seeded_pre) return;
+      PRE.forEach(({id,...d})=>tx.set(tripRef().collection("expenses").doc(id),d,{merge:true}));
+      tx.set(tripRef(),{seeded_pre:true},{merge:true});
+    }));
+  } else if(!LS.get("seeded_pre",0)){
+    PRE.forEach(p=>{ if(!EXP.some(e=>e.id===p.id)) EXP.push({...p}); }); LS.set("seeded_pre",1); saveLocal();
   }
-  loadLocal();
 }
-function loadLocal(){ EXP = LS.get("exp",[]); META = LS.get("meta",META); PASS = LS.get("pass",{ch:{},sh:{}}); DIARY = LS.get("diary",{}); migrateShuin(); }
+function loadLocal(){ EXP = LS.get("exp",[]); META = LS.get("meta",META); PASS = LS.get("pass",{ch:{},sh:{}}); DIARY = LS.get("diary",{});
+  SH = LS.get("shared",null) || {chk:{}, ext:{}, book:LS.get("bookdone",{}), rate:LS.get("rate",null)}; migrateShuin(); seedPre(); }
 function saveLocal(){ LS.set("exp",EXP); LS.set("meta",META); }
-async function addExp(e){
-  if(db){ await db.collection("trips").doc(TRIP_ID).collection("expenses").add(e); }
-  else { EXP.unshift({id:"e"+Date.now(),...e}); saveLocal(); refreshTool(); }
+function addExp(e){
+  if(db){ const ref=tripRef().collection("expenses").doc(); EXP.unshift({id:ref.id,...e}); W(ref.set(e)); }
+  else { EXP.unshift({id:"e"+Date.now(),...e}); saveLocal(); }
+  refreshView(true);
 }
-async function delExp(id){
-  if(db){ await db.collection("trips").doc(TRIP_ID).collection("expenses").doc(id).delete(); }
-  else { EXP = EXP.filter(x=>x.id!==id); saveLocal(); refreshTool(); }
+function updExp(id,e){
+  const i=EXP.findIndex(x=>x.id===id); if(i>=0) EXP[i]={...EXP[i],...e};
+  if(db) W(tripRef().collection("expenses").doc(id).set(e,{merge:true})); else saveLocal();
+  refreshView(true);
 }
-async function setNames(n){
-  META.names=n;
-  if(db){ await db.collection("trips").doc(TRIP_ID).set({names:n},{merge:true}); } else { saveLocal(); refreshTool(); }
+function delExp(id){
+  EXP = EXP.filter(x=>x.id!==id);
+  if(db) W(tripRef().collection("expenses").doc(id).delete()); else saveLocal();
+  refreshView(true);
 }
+function setNames(n){ META.names=n; if(db) W(tripRef().set({names:n},{merge:true})); else saveLocal(); refreshView(true); }
+const isPaid = e => e.paid!==false;
+const toTWD = e => e.cur==="TWD" ? e.amount : e.amount*RATE();
+const amtTxt = e => e.cur==="TWD" ? "TWD "+Math.round(e.amount).toLocaleString() : yen(e.amount);
 function settle(){
-  let paid=[0,0], shared=0, total=0;
-  EXP.forEach(e=>{ total+=e.amount; paid[e.payer]+=e.amount; if(e.split) shared+=e.amount; });
-  // 割り勘分は半分ずつ負担、個人分は支払者が負担
-  const owe=[0,0];
-  EXP.forEach(e=>{ if(e.split){owe[0]+=e.amount/2;owe[1]+=e.amount/2;} else owe[e.payer]+=e.amount; });
-  const diff = paid[0]-owe[0]; // >0 なら 1 が 0 に払う
-  return {paid,owe,total,shared,diff};
+  const paidL = EXP.filter(isPaid);
+  const paid=[0,0], owe=[0,0]; let total=0;
+  paidL.forEach(e=>{ const v=toTWD(e); total+=v; paid[e.payer]+=v; if(e.split){owe[0]+=v/2;owe[1]+=v/2;} else owe[e.payer]+=v; });
+  const trip = EXP.filter(e=>!e.pre && isPaid(e));
+  const tripJPY = trip.filter(e=>e.cur!=="TWD").reduce((a,e)=>a+e.amount,0);
+  return {paid,owe,total,diff:paid[0]-owe[0],tripJPY,tripTWD:trip.reduce((a,e)=>a+toTWD(e),0)};
 }
+const twd = v => "TWD "+Math.round(v).toLocaleString();
 function settleHTML(){
-  const s=settle(), n=META.names, rate=LS.get("rate",0.2015);
-  const msg = Math.abs(s.diff)<1 ? "精算なし" : s.diff>0 ? `${esc(n[1])} → ${esc(n[0])} に <b>${yen(s.diff)}</b>` : `${esc(n[0])} → ${esc(n[1])} に <b>${yen(-s.diff)}</b>`;
-  return `<div class="sum"><span>合計</span><b>${yen(s.total)}</b></div>
-   <div class="sum muted"><span>台湾ドル換算</span><span>約 TWD ${Math.round(s.total*rate).toLocaleString()}</span></div>
-   <div class="sum"><span>${esc(n[0])} が支払った</span><span>${yen(s.paid[0])}</span></div>
-   <div class="sum"><span>${esc(n[1])} が支払った</span><span>${yen(s.paid[1])}</span></div>
-   <div class="sum" style="border-top:1px solid var(--line);margin-top:4px;padding-top:8px"><span>精算</span><span>${msg}</span></div>`;
+  const s=settle(), n=META.names;
+  const msg = Math.abs(s.diff)<1 ? "精算なし" : s.diff>0 ? `${esc(n[1])} → ${esc(n[0])} に <b>${twd(s.diff)}</b>` : `${esc(n[0])} → ${esc(n[1])} に <b>${twd(-s.diff)}</b>`;
+  return `<div class="sum"><span>支払済みの合計</span><b>${twd(s.total)}</b></div>
+   <div class="sum muted"><span>うち旅行中の支出</span><span>${yen(s.tripJPY)}（${twd(s.tripTWD)}）</span></div>
+   <div class="sum"><span>${esc(n[0])} が支払った</span><span>${twd(s.paid[0])}</span></div>
+   <div class="sum"><span>${esc(n[1])} が支払った</span><span>${twd(s.paid[1])}</span></div>
+   <div class="sum" style="border-top:1px solid var(--line);margin-top:4px;padding-top:8px"><span>精算</span><span>${msg}</span></div>
+   <div class="muted" style="margin-top:4px">事前の旅費も含めて台湾ドルで精算（1円＝${RATE()} TWD）。未払いの項目は含まない</div>`;
 }
-let expPayer = LS.get("me",0), expSplit = 1, expCat = "food";
+let expPayer = LS.get("me",0), expSplit = 1, expCat = "food", expCur = "JPY", expPaid = true, editId = null;
+let FORM = {date:"", amt:"", ttl:""};
+function expRow(e,n){
+  return `<div class="exp ${isPaid(e)?"":"unpaid"}" data-e="${e.id}"><div class="ic">${li((CATS[e.cat]||CATS.etc)[0])}</div>
+    <div class="tx"><div>${esc(e.title)}</div><div class="muted" style="font-size:12px">${esc(n[e.payer]??"?")} が支払い・${e.split?"割り勘":"個人"}${isPaid(e)?"":'<span class="tag red">未払い</span>'}${e.pre?'<span class="tag">事前</span>':""}</div></div>
+    <div class="am">${amtTxt(e)}</div></div>`;
+}
+function startEdit(id){
+  const e=EXP.find(x=>x.id===id); if(!e) return;
+  editId=id; expPayer=e.payer; expSplit=e.split?1:0; expCat=e.cat||"etc"; expCur=e.cur==="TWD"?"TWD":"JPY"; expPaid=isPaid(e);
+  FORM={date:e.date, amt:String(e.amount), ttl:e.title};
+  renderTool(); $("#e-form").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function resetForm(){ editId=null; expPayer=me(); expSplit=1; expCat="food"; expCur="JPY"; expPaid=true; FORM={date:"",amt:"",ttl:""}; }
 function renderTool(){
-  const n = META.names, rate = LS.get("rate",0.2015), now=jstNow();
+  const n = META.names, now=jstNow();
   const defDate = (now.date>=DAYS[0].date && now.date<=DAYS[5].date) ? now.date : DAYS[0].date;
+  const pre = EXP.filter(e=>e.pre).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0));
   const byDate = {};
-  EXP.forEach(e=>{ (byDate[e.date]=byDate[e.date]||[]).push(e); });
+  EXP.filter(e=>!e.pre).forEach(e=>{ (byDate[e.date]=byDate[e.date]||[]).push(e); });
   const dates = Object.keys(byDate).sort().reverse();
   const listH = dates.map(d=>{
-    const sum = byDate[d].reduce((a,e)=>a+e.amount,0);
-    return `<div class="sec-t" style="display:flex;justify-content:space-between"><span>${md(d)}</span><span>${yen(sum)}</span></div><div class="card" style="padding:4px 14px">`+
-      byDate[d].map(e=>`<div class="exp"><div class="ic">${li((CATS[e.cat]||CATS.etc)[0])}</div>
-        <div class="tx"><div>${esc(e.title)}</div><div class="muted" style="font-size:12px">${esc(n[e.payer])} が支払い・${e.split?"割り勘":"個人"}</div></div>
-        <div class="am">${yen(e.amount)}</div><button class="del" data-x="${e.id}" style="border:none;background:none;color:var(--sub);font-size:18px">×</button></div>`).join("")+`</div>`;
+    const sum = byDate[d].filter(isPaid).reduce((a,e)=>a+toTWD(e),0);
+    return `<div class="sec-t" style="display:flex;justify-content:space-between"><span>${md(d)}</span><span>${twd(sum)}</span></div><div class="card" style="padding:4px 14px">`+
+      byDate[d].map(e=>expRow(e,n)).join("")+`</div>`;
   }).join("");
+  const preH = pre.length ? `<div class="sec-t" style="display:flex;justify-content:space-between"><span>事前に支払った旅費</span><span>${twd(pre.filter(isPaid).reduce((a,e)=>a+toTWD(e),0))}</span></div>
+    <div class="card" style="padding:4px 14px">${pre.map(e=>expRow(e,n)).join("")}</div>` : "";
+  const ed = editId ? EXP.find(x=>x.id===editId) : null; if(editId && !ed) editId=null;
   $("#v-tool").innerHTML = banner("money","家計簿","ふたりで記録・自動で精算") + `
    <div class="card"><h3 style="display:flex;justify-content:space-between;align-items:center"><span>精算</span>
-     <span class="status ${db&&synced?"on":"off"}">${db?(synced?"同期中":"接続中…"):"この端末のみ"}</span></h3>${settleHTML()}</div>
-   <div class="card"><h3>支出を追加</h3>
-     <div class="grid2" style="margin-bottom:8px"><input type="date" id="e-date" value="${defDate}"><input type="number" id="e-amt" inputmode="numeric" placeholder="金額（円）"></div>
-     <input type="text" id="e-ttl" placeholder="内容（例：近江町 海鮮丼）" style="margin-bottom:8px">
+     <span class="status ${synced?"on":"off"}" onclick="syncInfo()">${{ok:"同期済み",pending:"送信中…",offline:"オフライン",connect:"接続中…",err:"同期エラー",local:"この端末のみ"}[SYNC.st]}</span></h3>${settleHTML()}</div>
+   <div class="card" id="e-form"><h3>${editId?"支出を編集":"支出を追加"}</h3>
+     ${editId?`<div class="editbar"><span>${esc(ed.title)}</span><button class="btn ghost" id="e-cancel" style="padding:3px 10px">やめる</button></div>`:""}
+     <div class="grid2" style="margin-bottom:8px"><input type="date" id="e-date" value="${FORM.date||defDate}"><input type="number" id="e-amt" inputmode="decimal" placeholder="金額" value="${esc(FORM.amt)}"></div>
+     <div class="grid2" style="margin-bottom:8px">
+       <div class="seg" id="e-cur"><button data-u="JPY" class="${expCur==="JPY"?"on":""}">円</button><button data-u="TWD" class="${expCur==="TWD"?"on":""}">台湾ドル</button></div>
+       <div class="seg" id="e-paid"><button data-d="1" class="${expPaid?"on":""}">支払済</button><button data-d="0" class="${expPaid?"":"on"}">未払い</button></div>
+     </div>
+     <input type="text" id="e-ttl" placeholder="内容（例：近江町 海鮮丼）" style="margin-bottom:8px" value="${esc(FORM.ttl)}">
      <div class="seg" id="e-cat" style="margin-bottom:8px">${Object.entries(CATS).map(([k,v])=>`<button data-c="${k}" class="${k===expCat?"on":""}">${li(v[0])}${v[1]}</button>`).join("")}</div>
+     <div class="muted" style="margin-bottom:4px">支払った人・負担</div>
      <div class="grid2" style="margin-bottom:10px">
        <div class="seg" id="e-payer">${n.map((x,i)=>`<button data-p="${i}" class="${i===expPayer?"on":""}">${esc(x)}</button>`).join("")}</div>
        <div class="seg" id="e-split"><button data-s="1" class="${expSplit?"on":""}">割り勘</button><button data-s="0" class="${expSplit?"":"on"}">個人</button></div>
      </div>
-     <button class="btn red" id="e-add" style="width:100%">追加する</button></div>
-   ${listH || '<div class="muted" style="text-align:center;padding:12px">まだ支出はありません</div>'}
+     <button class="btn red" id="e-add" style="width:100%">${editId?"更新する":"追加する"}</button>
+     ${editId?`<button class="btn ghost" id="e-del" style="width:100%;margin-top:8px;color:var(--red)">この支出を削除</button>`:""}</div>
+   <div class="muted" style="margin:-4px 2px 8px">各行をタップすると、支払った人・金額・支払状況を変更できます</div>
+   ${listH || '<div class="muted" style="text-align:center;padding:12px">旅行中の支出はまだありません</div>'}
+   ${preH}
    <div class="sec-t">旅費まとめ</div>
    ${costHTML()}
    <div class="sec-t">換算</div>
    <div class="card"><div class="grid2"><input type="number" id="cv-jpy" inputmode="decimal" placeholder="円"><input type="number" id="cv-twd" inputmode="decimal" placeholder="台湾ドル"></div>
-     <div class="add" style="align-items:center"><span class="muted" style="white-space:nowrap">1円 =</span><input type="number" id="cv-rate" step="0.0001" value="${rate}"><span class="muted">TWD</span></div></div>
+     <div class="add" style="align-items:center"><span class="muted" style="white-space:nowrap">1円 =</span><input type="number" id="cv-rate" step="0.0001" value="${RATE()}"><span class="muted">TWD</span></div>
+     <div class="muted" style="margin-top:4px">レートはふたりで共有され、精算にも使われます</div></div>
    <div class="sec-t">名前の設定</div>
    <div class="card"><div class="grid2"><input type="text" id="nm0" value="${esc(n[0])}"><input type="text" id="nm1" value="${esc(n[1])}"></div>
      <button class="btn ghost" id="nm-save" style="margin-top:8px;width:100%">保存</button>
      <div class="muted" style="margin:12px 0 6px">このスマホを使う人（日記の書き手・支払者の初期値）</div>
      <div class="seg" id="me-sel">${n.map((x,i)=>`<button data-m="${i}" class="${i===me()?"on":""}">${esc(x)}</button>`).join("")}</div></div>`;
   const T=$("#v-tool");
-  T.querySelectorAll("#e-cat button").forEach(b=>b.onclick=()=>{expCat=b.dataset.c;T.querySelectorAll("#e-cat button").forEach(x=>x.classList.toggle("on",x===b));});
-  T.querySelectorAll("#e-payer button").forEach(b=>b.onclick=()=>{expPayer=+b.dataset.p;T.querySelectorAll("#e-payer button").forEach(x=>x.classList.toggle("on",x===b));});
-  T.querySelectorAll("#e-split button").forEach(b=>b.onclick=()=>{expSplit=+b.dataset.s;T.querySelectorAll("#e-split button").forEach(x=>x.classList.toggle("on",x===b));});
-  $("#e-add").onclick=async()=>{
-    const amount=Math.round(+$("#e-amt").value), title=$("#e-ttl").value.trim()||CATS[expCat][1];
+  const seg=(sel,fn)=>T.querySelectorAll(sel+" button").forEach(b=>b.onclick=()=>{fn(b);T.querySelectorAll(sel+" button").forEach(x=>x.classList.toggle("on",x===b));});
+  seg("#e-cat",b=>expCat=b.dataset.c); seg("#e-payer",b=>expPayer=+b.dataset.p); seg("#e-split",b=>expSplit=+b.dataset.s);
+  seg("#e-cur",b=>expCur=b.dataset.u); seg("#e-paid",b=>expPaid=b.dataset.d==="1");
+  $("#e-date").oninput=e=>FORM.date=e.target.value; $("#e-amt").oninput=e=>FORM.amt=e.target.value; $("#e-ttl").oninput=e=>FORM.ttl=e.target.value;
+  $("#e-add").onclick=()=>{
+    const amount=Math.round((+$("#e-amt").value)*100)/100, title=$("#e-ttl").value.trim()||CATS[expCat][1];
     if(!amount||amount<0){ toast("金額を入れてください"); return; }
-    try{ await addExp({date:$("#e-date").value||defDate,title,amount,payer:expPayer,split:expSplit,cat:expCat,ts:Date.now()}); toast("追加しました"); }
-    catch(e){ toast("保存に失敗しました"); }
+    const data={date:$("#e-date").value||defDate,title,amount,cur:expCur,paid:expPaid,payer:expPayer,split:expSplit,cat:expCat};
+    if(editId){ updExp(editId,data); toast("更新しました"); }
+    else { addExp({...data,ts:Date.now()}); toast(db?"追加しました（ふたりに共有）":"追加しました"); }
+    resetForm(); document.activeElement&&document.activeElement.blur(); renderTool();
   };
-  T.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{ if(confirm("この支出を削除しますか？")) delExp(b.dataset.x); });
-  const r=()=>+$("#cv-rate").value||0.2015;
+  if(editId){ $("#e-cancel").onclick=()=>{resetForm();renderTool();}; $("#e-del").onclick=()=>{ if(confirm("この支出を削除しますか？")){ delExp(editId); resetForm(); renderTool(); } }; }
+  T.querySelectorAll("[data-e]").forEach(r=>r.onclick=()=>startEdit(r.dataset.e));
+  const r=()=>+$("#cv-rate").value||RATE();
   $("#cv-jpy").oninput=e=>{$("#cv-twd").value=e.target.value?(e.target.value*r()).toFixed(0):"";};
   $("#cv-twd").oninput=e=>{$("#cv-jpy").value=e.target.value?(e.target.value/r()).toFixed(0):"";};
-  $("#cv-rate").onchange=e=>{LS.set("rate",+e.target.value||0.2015);};
-  T.querySelectorAll("#me-sel button").forEach(b=>b.onclick=()=>{LS.set("me",+b.dataset.m);expPayer=+b.dataset.m;renderTool();toast("設定しました");});
+  $("#cv-rate").onchange=e=>{ const v=+e.target.value; if(v>0) shSet({rate:v}); };
+  T.querySelectorAll("#me-sel button").forEach(b=>b.onclick=()=>{LS.set("me",+b.dataset.m);if(!editId)expPayer=+b.dataset.m;renderTool();toast("設定しました");});
   $("#nm-save").onclick=()=>{const a=$("#nm0").value.trim()||"A",b=$("#nm1").value.trim()||"B";setNames([a,b]);toast("保存しました");};
 }
 function refreshTool(){ refreshView(); }
@@ -938,16 +1049,17 @@ let PASS = {ch:{}, sh:{}}, DIARY = {};
 const me = () => LS.get("me",0);
 function jstDateOf(ts){ return new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Tokyo"}).format(new Date(ts)); }
 function savePassLocal(){ LS.set("pass",PASS); }
-async function setStamp(kind,i,val){
+function setStamp(kind,i,val){
+  if(val) PASS[kind][i]=val; else delete PASS[kind][i];
   if(db){
-    const ref=db.collection("trips").doc(TRIP_ID);
-    if(val) await ref.set({["pass_"+kind]:{[i]:val}},{merge:true});
-    else await ref.update({["pass_"+kind+"."+i]:firebase.firestore.FieldValue.delete()});
-  } else { if(val) PASS[kind][i]=val; else delete PASS[kind][i]; savePassLocal(); refreshView(); }
+    if(val) W(tripRef().set({["pass_"+kind]:{[i]:val}},{merge:true}));
+    else W(tripRef().update({["pass_"+kind+"."+i]:firebase.firestore.FieldValue.delete()}));
+  } else savePassLocal();
+  refreshView(true);
 }
-async function saveDiary(date,p,obj){
-  if(db){ await db.collection("trips").doc(TRIP_ID).collection("diary").doc(date).set({["p"+p]:obj},{merge:true}); }
-  else { DIARY[date]=DIARY[date]||{}; DIARY[date]["p"+p]=obj; LS.set("diary",DIARY); refreshView(); }
+function saveDiary(date,p,obj){
+  DIARY[date]=DIARY[date]||{}; DIARY[date]["p"+p]=obj;
+  if(db) W(tripRef().collection("diary").doc(date).set({["p"+p]:obj},{merge:true})); else LS.set("diary",DIARY);
 }
 function migrateShuin(){ // 旧・御朱印帳（端末保存）を引き継ぐ
   const old = LS.get("chk:shuin",{}); if(LS.get("shuinMigrated",0)) return;
@@ -988,7 +1100,7 @@ function dayStats(i){
   const d=DAYS[i], now=jstNow();
   const meals = d.items.filter(it=>it[2]==="meal"&&!/^朝食/.test(it[1])&&(d.date<now.date||(d.date===now.date&&toMin(it[0])<=now.min))).length;
   const sh = Object.values(PASS.sh).filter(v=>jstDateOf(v)===d.date).length;
-  const spend = EXP.filter(e=>e.date===d.date).reduce((a,e)=>a+e.amount,0);
+  const spend = EXP.filter(e=>e.date===d.date&&!e.pre&&isPaid(e)&&e.cur!=="TWD").reduce((a,e)=>a+e.amount,0);
   const dy = DIARY[d.date]||{}; const st=[0,1].map(p=>+(dy["p"+p]?.steps||0));
   return {meals,sh,spend,st};
 }
@@ -1024,7 +1136,7 @@ function renderDiary(){
   $("#v-diary").querySelectorAll("#dw button").forEach(b=>b.onclick=()=>{diaryWho=+b.dataset.w;renderDiary();});
   $("#dq-save").onclick=async()=>{
     const o={ts:Date.now()}; DQ.forEach(([k])=>o[k]=$("#dq-"+k).value.trim()); const st=Math.round(+$("#dq-steps").value); if(st>0) o.steps=st;
-    try{ await saveDiary(d.date,who,o); toast("保存しました"); document.activeElement.blur(); renderDiary(); }catch(e){ toast("保存に失敗しました"); }
+    saveDiary(d.date,who,o); toast(db?"保存しました（ふたりに共有）":"保存しました"); document.activeElement.blur(); renderDiary();
   };
 }
 function renderMemo(){
@@ -1055,39 +1167,38 @@ function stampPrompt(i){
 }
 async function quickStamp(i){ freshKey="ch"+i; PASS.ch[i]=Date.now(); if(navigator.vibrate) navigator.vibrate(30); await setStamp("ch",i,PASS.ch[i]); listTab="shuin"; go("list"); setTimeout(()=>{freshKey=null;},800); }
 let curView = "today";
+let needRefresh=false;
 function refreshView(force){
   const v = curView, sec = $("#v-"+v);
   const a=document.activeElement;
-  if(!force && a && sec && sec.contains(a) && (a.tagName==="INPUT"||a.tagName==="TEXTAREA")) return;
+  if(!force && a && sec && sec.contains(a) && (a.tagName==="INPUT"||a.tagName==="TEXTAREA")){ needRefresh=true; return; }
+  needRefresh=false;
   if(R[v]) R[v]();
 }
+document.addEventListener("focusout",()=>setTimeout(()=>{ const a=document.activeElement; if(needRefresh && curView!=="diary" && !(a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"))) refreshView(); },700));
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) refreshView(); });
+window.addEventListener("online",()=>{ if(SYNC.st==="offline"||SYNC.st==="err") setSync("connect","再接続中…"); });
 
 
 /* ============ 旅費まとめ ============ */
 function costHTML(){
-  const rate = LS.get("rate",0.2015), C = BOOK.costs;
-  const twd = c => c.cur==="TWD" ? c.v : Math.round(c.v*rate);
-  const fmt = c => c.cur==="TWD" ? "TWD "+c.v.toLocaleString() : yen(c.v);
-  const groups = [...new Set(C.map(c=>c.g))];
-  const sumT = arr => arr.reduce((a,c)=>a+twd(c),0);
-  const pre = sumT(C), done = sumT(C.filter(c=>c.st==="済"));
-  const jpy = C.filter(c=>c.cur==="JPY").reduce((a,c)=>a+c.v,0);
-  const spent = EXP.reduce((a,e)=>a+e.amount,0);
-  const rows = groups.map(g=>{
-    const it = C.filter(c=>c.g===g);
-    return `<div class="dq" style="display:flex;justify-content:space-between"><span>${g}</span><span>TWD ${sumT(it).toLocaleString()}</span></div>`+
-      it.map(c=>`<div class="sum" style="font-size:13px;padding:3px 0"><span>${c.st==="未"?'<span class="flag">● </span>':""}${esc(c.t)}</span><span style="white-space:nowrap;padding-left:8px">${fmt(c)}</span></div>`).join("");
-  }).join("");
-  return `<div class="card"><h3 style="display:flex;justify-content:space-between"><span>旅費まとめ</span><span class="muted" style="font-weight:400">1円＝${rate} TWD</span></h3>
+  const n=META.names, pre=EXP.filter(e=>e.pre), trip=EXP.filter(e=>!e.pre&&isPaid(e));
+  const sum = a => a.reduce((x,e)=>x+toTWD(e),0);
+  const G = {move:"交通・フライト",stay:"宿泊",food:"食事"};
+  const groups = [...new Set(pre.map(e=>G[e.cat]||"その他"))];
+  const rows = groups.map(g=>{ const it=pre.filter(e=>(G[e.cat]||"その他")===g);
+    return `<div class="dq" style="display:flex;justify-content:space-between"><span>${g}</span><span>${twd(sum(it))}</span></div>`+
+      it.map(e=>`<div class="sum" style="font-size:13px;padding:3px 0;gap:8px"><span>${isPaid(e)?"":'<span class="flag">● </span>'}${esc(e.title)}<br><span class="muted" style="font-size:11px">${esc(n[e.payer]??"?")} が支払い・${e.split?"割り勘":"個人"}</span></span><span style="white-space:nowrap">${amtTxt(e)}</span></div>`).join(""); }).join("");
+  const preT=sum(pre), tripT=sum(trip);
+  return `<div class="card"><h3 style="display:flex;justify-content:space-between"><span>旅費まとめ</span><span class="muted" style="font-weight:400">1円＝${RATE()} TWD</span></h3>
    <div class="rec" style="margin-bottom:6px">
-     <div><b style="font-size:17px">${pre.toLocaleString()}</b>事前の旅費 TWD</div>
-     <div><b style="font-size:17px">${Math.round(spent*rate).toLocaleString()}</b>旅行中の支出 TWD</div>
-     <div><b style="font-size:17px">${(pre+Math.round(spent*rate)).toLocaleString()}</b>合計 TWD</div>
+     <div><b style="font-size:17px">${Math.round(preT).toLocaleString()}</b>事前の旅費 TWD</div>
+     <div><b style="font-size:17px">${Math.round(tripT).toLocaleString()}</b>旅行中の支出 TWD</div>
+     <div><b style="font-size:17px">${Math.round(preT+tripT).toLocaleString()}</b>合計 TWD</div>
    </div>
-   ${rows}
-   <div class="sum" style="border-top:1px solid var(--line);margin-top:6px;padding-top:8px;font-size:13px"><span>うち円払い（交通）</span><span>${yen(jpy)}</span></div>
-   <div class="sum" style="font-size:13px"><span>支払済み</span><span>TWD ${done.toLocaleString()}</span></div>
-   <div class="muted" style="margin-top:4px"><span class="flag">●</span> は未払い（レンタカーは見積・未予約）。旅行中の支出は家計簿の合計</div></div>`;
+   ${rows||'<div class="muted">読み込み中…</div>'}
+   <div class="sum" style="border-top:1px solid var(--line);margin-top:6px;padding-top:8px;font-size:13px"><span>支払済み</span><span>${twd(sum(pre.filter(isPaid)))}</span></div>
+   <div class="muted" style="margin-top:4px"><span class="flag">●</span> は未払い。支払った人の変更は家計簿の各行から</div></div>`;
 }
 
 /* ============ ナビ ============ */
