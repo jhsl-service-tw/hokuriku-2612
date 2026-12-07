@@ -276,6 +276,19 @@ header{position:sticky}
 .tag{display:inline-block;font-size:10px;border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:4px;color:var(--sub)}
 .tag.red{color:var(--red);border-color:var(--red)}
 .editbar{background:var(--sky);border-radius:6px;padding:6px 10px;font-size:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+
+.rainbox{padding:6px 0;border-bottom:1px dashed var(--line)}.rainbox:last-of-type{border-bottom:none}
+.rh{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--sub);margin-bottom:6px}
+.rh b{color:var(--ink);font-size:14px;margin-left:4px}.rh a{font-size:11px}
+.rrow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.rs{background:var(--washi);border-radius:6px;padding:6px 4px 0;text-align:center;font-size:10px;color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:62px;overflow:hidden}
+.rs b{display:block;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
+.rs i{display:block;width:100%;background:#9cb6cc;margin-top:4px;border-radius:2px 2px 0 0}
+.rs.mid b{color:#9a7a3c}.rs.mid i{background:#c9a86a}
+.rs.hi b{color:var(--red)}.rs.hi i{background:#c97a70}
+.umb{display:inline-flex;align-items:center;gap:2px;font-size:11px;font-weight:500;color:var(--slate);border:1px solid var(--line);border-radius:999px;padding:0 6px;margin-left:6px;vertical-align:1px}
+.umb .li{width:12px;height:12px}
+h3 .li{margin-right:4px}
 </style>
 </head>
 <body>
@@ -640,14 +653,44 @@ function initSnow(){
   el.innerHTML=h;
 }
 
+/* ============ 時間帯別の降水確率（tenki.jp の10日間予報を転記） ============ */
+// s: [00-06, 06-12, 12-18, 18-24] の降水確率(%)。更新するときはここを書き換える
+const RAIN = {
+ asof:"tenki.jp 12/6〜12/7 発表",
+ days:{
+  "2026-12-09":{p:"常滑",w:"晴のち雨",t:"15/10",d:70,s:[10,30,70,70],u:"https://tenki.jp/forecast/5/26/5110/23216/10days.html"},
+  "2026-12-10":{p:"金沢",w:"曇一時雨",t:"11/7",d:70,s:[70,40,40,40],u:"https://tenki.jp/forecast/4/20/5610/17201/10days.html"},
+  "2026-12-11":{p:"金沢",w:"曇時々晴",t:"14/8",d:40,s:[40,40,20,20],u:"https://tenki.jp/forecast/4/20/5610/17201/10days.html"},
+  "2026-12-12":{p:"和倉（七尾市）",w:"曇時々晴",t:"13/10",d:30,s:[40,70,40,30],u:"https://tenki.jp/forecast/4/20/5620/17202/10days.html"},
+  "2026-12-13":{p:"富山",w:"曇のち雨",t:"16/7",d:80,s:[20,10,20,80],u:"https://tenki.jp/forecast/4/19/5510/16201/10days.html"},
+  "2026-12-14":{p:"富山",w:"雨",t:"9/8",d:90,s:[90,80,70,70],u:"https://tenki.jp/forecast/4/19/5510/16201/10days.html"}
+ }
+};
+const SLOT = ["0–6時","6–12時","12–18時","18–24時"];
+const rainAt = (date,tm) => { const r=RAIN.days[date]; return r ? r.s[Math.min(3,Math.floor(toMin(tm)/360))] : null; };
+function rainRow(date, opt={}){
+  const r=RAIN.days[date]; if(!r) return "";
+  const cells = r.s.map((v,i)=>`<div class="rs ${v>=70?"hi":v>=50?"mid":""}"><span>${SLOT[i]}</span><b>${v}%</b><i style="height:${Math.max(4,v*0.32)}px"></i></div>`).join("");
+  return `<div class="rainbox">${opt.head!==false?`<div class="rh"><span>${opt.date?md(date)+"（"+DAYS.find(d=>d.date===date).w+"）":""}<b>${esc(r.p)}</b>　${esc(r.w)}　${r.t}℃</span><a href="${r.u}" target="_blank" rel="noopener">最新</a></div>`:""}<div class="rrow">${cells}</div></div>`;
+}
+function rainCard(date){
+  return `<div class="card"><h3 style="display:flex;justify-content:space-between"><span>${li("rain")}時間帯別の降水確率</span><span class="muted" style="font-weight:400">${RAIN.asof}</span></h3>${rainRow(date)}</div>`;
+}
+function rainAllCard(){
+  return `<div class="card"><h3 style="display:flex;justify-content:space-between"><span>${li("rain")}旅行中の降水確率</span><span class="muted" style="font-weight:400">${RAIN.asof}</span></h3>
+    ${DAYS.map(d=>rainRow(d.date,{date:1})).join("")}
+    <div class="muted" style="margin-top:6px">予報は直前ほど変わります。「最新」で tenki.jp を確認</div></div>`;
+}
+
 /* ============ 行程描画 ============ */
-function itemHTML(it, state){
+function itemHTML(it, state, date){
   const [tm,ttl,type,note,q,url,flag] = it;
+  const rp = date ? rainAt(date,tm) : null;
   const links = [];
   if(q) links.push(`<a href="${mapUrl(q)}" target="_blank" rel="noopener">${li("pin")}地図</a>`);
   if(url) links.push(`<a href="${esc(url)}" target="_blank" rel="noopener">${li("link")}公式・詳細</a>`);
   return `<div class="it ${type} ${state||""}"><div class="tm">${tm}</div><div class="ico">${pickIcon(it)}</div>
-    <div class="ttl">${flag?'<span class="flag">● </span>':""}${esc(ttl)}</div>
+    <div class="ttl">${flag?'<span class="flag">● </span>':""}${esc(ttl)}${rp!=null&&rp>=50?`<span class="umb">${li("rain")}${rp}%</span>`:""}</div>
     ${note?`<div class="nt">${esc(note)}</div>`:""}
     ${links.length?`<div class="lk">${links.join("")}</div>`:""}</div>`;
 }
@@ -660,11 +703,12 @@ function renderPlan(){
   const items = d.items.map(it=>{
     let st="";
     if(ti===planIdx){ const m=toMin(it[0]); if(m+30<now.min) st="past"; }
-    return itemHTML(it,st);
+    return itemHTML(it,st,d.date);
   }).join("");
   $("#v-plan").innerHTML = `<div class="chips">${chips}</div>
    ${sceneHTML(planIdx,{kicker:"DAY "+(planIdx+1)+"・"+md(DAYS[planIdx].date)+"（"+DAYS[planIdx].w+"）",title:TK[planIdx].from===TK[planIdx].to?TK[planIdx].from+" 市内":TK[planIdx].from+" → "+TK[planIdx].to})}
    ${ticket(planIdx,{valid:ti===planIdx})}
+   ${rainCard(d.date)}
    <div class="tl">${items}</div>
    <div class="muted" style="margin-bottom:12px"><span class="flag">●</span> は未予約・未確認の項目</div>
    <div class="card"><h3>この日の振り返り</h3>${diaryPairs(d.date)||'<div class="muted">まだありません</div>'}
@@ -689,6 +733,7 @@ function renderToday(){
     html += `<div class="card"><h3>残りのやること（${todo.length}件）</h3>${
       todo.slice(0,6).map(o=>`<div class="row"><div class="tx">${esc(o.t)}</div></div>`).join("")||'<div class="muted">すべて完了</div>'}
       <div style="margin-top:8px"><button class="btn ghost" onclick="go('list')">リストを開く</button></div></div>`;
+    html += rainAllCard();
     html += `<div class="card"><h3>旅行中の天気</h3><div id="wx-today" class="muted">読み込み中…</div></div>`;
   } else if(pos>=6){
     html += sceneHTML(5,{cls:"hero-scene",eager:1,kicker:"2026.12.09 – 12.14",title:"おかえりなさい",sub:"食べて、湯に浸かって、また食べた6日間"});
@@ -720,8 +765,9 @@ function renderToday(){
         <div style="font-size:13px;opacity:.9">あと ${toMin(nx[0])-now.min} 分</div>`
       :`<div class="mincho" style="font-size:18px">今日の予定はおしまい。おやすみなさい</div>`}</div>`;
     html += routeSVG(pos);
+    html += rainCard(d.date);
     html += `<div class="card"><h3>天気</h3><div id="wx-today" class="muted">読み込み中…</div></div>`;
-    html += `<div class="tl">${d.items.map((it,k)=>itemHTML(it, k<curI?"past":k===curI?"now":k===nextI?"next":"")).join("")}</div>`;
+    html += `<div class="tl">${d.items.map((it,k)=>itemHTML(it, k<curI?"past":k===curI?"now":k===nextI?"next":"",d.date)).join("")}</div>`;
     if(!evening) html += `<button class="btn ghost btn-stamp" onclick="openDiary('${d.date}')">${li("pen")}今日の振り返りを書く</button>`;
   }
   $("#v-today").innerHTML = html;
