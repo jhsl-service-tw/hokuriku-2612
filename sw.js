@@ -1,5 +1,5 @@
 // オフライン用キャッシュ。内容を更新したら VERSION を変える
-const VERSION = "v16";
+const VERSION = "v17";
 const CORE = ["./", "index.html", "manifest.json", "icon.svg", "icon-180.png", "icon-192.png", "icon-512.png",
   "assets/scenes/wc/day1.jpg", "assets/scenes/wc/day2.jpg", "assets/scenes/wc/day3.jpg",
   "assets/scenes/wc/day4.jpg", "assets/scenes/wc/day5.jpg", "assets/scenes/wc/day6.jpg"];
