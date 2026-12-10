@@ -975,12 +975,13 @@ function delExp(id){
 }
 function setNames(n){ META.names=n; if(db) W(tripRef().set({names:n},{merge:true})); else saveLocal(); refreshView(true); }
 const isPaid = e => e.paid!==false;
+const splitTxt = (e,n) => e.split===2 ? `${esc(n[1-e.payer]??"?")} の分を立替` : e.split ? "割り勘" : "個人";
 const toTWD = e => e.cur==="TWD" ? e.amount : e.amount*RATE();
 const amtTxt = e => e.cur==="TWD" ? "TWD "+Math.round(e.amount).toLocaleString() : yen(e.amount);
 function settle(){
   const paidL = EXP.filter(isPaid);
   const paid=[0,0], owe=[0,0]; let total=0;
-  paidL.forEach(e=>{ const v=toTWD(e); total+=v; paid[e.payer]+=v; if(e.split){owe[0]+=v/2;owe[1]+=v/2;} else owe[e.payer]+=v; });
+  paidL.forEach(e=>{ const v=toTWD(e); total+=v; paid[e.payer]+=v; if(e.split===2) owe[1-e.payer]+=v; else if(e.split){owe[0]+=v/2;owe[1]+=v/2;} else owe[e.payer]+=v; });
   const trip = EXP.filter(e=>!e.pre && isPaid(e));
   const tripJPY = trip.filter(e=>e.cur!=="TWD").reduce((a,e)=>a+e.amount,0);
   return {paid,owe,total,diff:paid[0]-owe[0],tripJPY,tripTWD:trip.reduce((a,e)=>a+toTWD(e),0)};
@@ -994,18 +995,18 @@ function settleHTML(){
    <div class="sum"><span>${esc(n[0])} が支払った</span><span>${twd(s.paid[0])}</span></div>
    <div class="sum"><span>${esc(n[1])} が支払った</span><span>${twd(s.paid[1])}</span></div>
    <div class="sum" style="border-top:1px solid var(--line);margin-top:4px;padding-top:8px"><span>精算</span><span>${msg}</span></div>
-   <div class="muted" style="margin-top:4px">事前の旅費も含めて台湾ドルで精算（1円＝${RATE()} TWD）。未払いの項目は含まない</div>`;
+   <div class="muted" style="margin-top:4px">事前の旅費も含めて台湾ドルで精算（1円＝${RATE()} TWD）。未払いの項目は含まない。「立替」は相手の分を立て替えた支出で、全額を相手の負担として計算</div>`;
 }
 let expPayer = LS.get("me",0), expSplit = 1, expCat = "food", expCur = "JPY", expPaid = true, editId = null;
 let FORM = {date:"", amt:"", ttl:""};
 function expRow(e,n){
   return `<div class="exp ${isPaid(e)?"":"unpaid"}" data-e="${e.id}"><div class="ic">${li((CATS[e.cat]||CATS.etc)[0])}</div>
-    <div class="tx"><div>${esc(e.title)}</div><div class="muted" style="font-size:12px">${esc(n[e.payer]??"?")} が支払い・${e.split?"割り勘":"個人"}${isPaid(e)?"":'<span class="tag red">未払い</span>'}${e.pre?'<span class="tag">事前</span>':""}</div></div>
+    <div class="tx"><div>${esc(e.title)}</div><div class="muted" style="font-size:12px">${esc(n[e.payer]??"?")} が支払い・${splitTxt(e,n)}${isPaid(e)?"":'<span class="tag red">未払い</span>'}${e.pre?'<span class="tag">事前</span>':""}</div></div>
     <div class="am">${amtTxt(e)}</div></div>`;
 }
 function startEdit(id){
   const e=EXP.find(x=>x.id===id); if(!e) return;
-  editId=id; expPayer=e.payer; expSplit=e.split?1:0; expCat=e.cat||"etc"; expCur=e.cur==="TWD"?"TWD":"JPY"; expPaid=isPaid(e);
+  editId=id; expPayer=e.payer; expSplit=e.split===2?2:(e.split?1:0); expCat=e.cat||"etc"; expCur=e.cur==="TWD"?"TWD":"JPY"; expPaid=isPaid(e);
   FORM={date:e.date, amt:String(e.amount), ttl:e.title};
   renderTool(); $("#e-form").scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -1040,7 +1041,7 @@ function renderTool(){
      <div class="muted" style="margin-bottom:4px">支払った人・負担</div>
      <div class="grid2" style="margin-bottom:10px">
        <div class="seg" id="e-payer">${n.map((x,i)=>`<button data-p="${i}" class="${i===expPayer?"on":""}">${esc(x)}</button>`).join("")}</div>
-       <div class="seg" id="e-split"><button data-s="1" class="${expSplit?"on":""}">割り勘</button><button data-s="0" class="${expSplit?"":"on"}">個人</button></div>
+       <div class="seg" id="e-split"><button data-s="1" class="${expSplit===1?"on":""}">割り勘</button><button data-s="0" class="${expSplit===0?"on":""}">個人</button><button data-s="2" class="${expSplit===2?"on":""}">立替</button></div>
      </div>
      <button class="btn red" id="e-add" style="width:100%">${editId?"更新する":"追加する"}</button>
      ${editId?`<button class="btn ghost" id="e-del" style="width:100%;margin-top:8px;color:var(--red)">この支出を削除</button>`:""}</div>
@@ -1241,7 +1242,7 @@ function costHTML(){
   const groups = [...new Set(pre.map(e=>G[e.cat]||"その他"))];
   const rows = groups.map(g=>{ const it=pre.filter(e=>(G[e.cat]||"その他")===g);
     return `<div class="dq" style="display:flex;justify-content:space-between"><span>${g}</span><span>${twd(sum(it))}</span></div>`+
-      it.map(e=>`<div class="sum" style="font-size:13px;padding:3px 0;gap:8px"><span>${isPaid(e)?"":'<span class="flag">● </span>'}${esc(e.title)}<br><span class="muted" style="font-size:11px">${esc(n[e.payer]??"?")} が支払い・${e.split?"割り勘":"個人"}</span></span><span style="white-space:nowrap">${amtTxt(e)}</span></div>`).join(""); }).join("");
+      it.map(e=>`<div class="sum" style="font-size:13px;padding:3px 0;gap:8px"><span>${isPaid(e)?"":'<span class="flag">● </span>'}${esc(e.title)}<br><span class="muted" style="font-size:11px">${esc(n[e.payer]??"?")} が支払い・${splitTxt(e,n)}</span></span><span style="white-space:nowrap">${amtTxt(e)}</span></div>`).join(""); }).join("");
   const preT=sum(pre), tripT=sum(trip);
   return `<div class="card"><h3 style="display:flex;justify-content:space-between"><span>旅費まとめ</span><span class="muted" style="font-weight:400">1円＝${RATE()} TWD</span></h3>
    <div class="rec" style="margin-bottom:6px">
